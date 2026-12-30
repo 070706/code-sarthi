@@ -1,0 +1,3875 @@
+{
+  "task": "CodeSarthi Task 7 \u2014 Full Evaluation",
+  "preservation_checks": {
+    "frozen_test_sha256": "368ab227726ca5aeb4bd0850819950e0526fc6c7cc4c30d7a644eee827a2339a",
+    "frozen_test_unchanged": true,
+    "store_json_unchanged": true,
+    "faiss_indexes_unchanged": true
+  },
+  "host_environment": {
+    "tools": {
+      "ruff": false,
+      "bandit": false,
+      "docker": false,
+      "pytest": false,
+      "nvidia-smi": false,
+      "git": true,
+      "python3": true,
+      "node": true
+    },
+    "treesitter_parsed_non_py_files": 17,
+    "model_provider": "ast_only",
+    "cuda_available": false,
+    "adapter_ready": false
+  },
+  "executed_benchmarks": {
+    "frozen_v1_14": {
+      "v2_static": {
+        "tp": 0,
+        "tn": 4,
+        "fp": 1,
+        "fn": 9,
+        "precision": 0.0,
+        "recall": 0.0,
+        "bug_recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.2,
+        "total_items": 14,
+        "emitted_findings": 1,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 0.0,
+        "useful_comment_rate": 0.0,
+        "avg_latency_ms": 0.71,
+        "avg_tokens": 63.4,
+        "drop_summary": {},
+        "by_category": {
+          "bug_detection": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "code_quality": {
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "corrected_code_suggestion": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "error_handling": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 1.0
+          },
+          "evidence_backed_review": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "false_positive_rejection": {
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "input_validation": {
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "logic_error": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "performance_issue": {
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "security_vulnerability": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "v1-test-01",
+            "category": "corrected_code_suggestion",
+            "file": "security/tokens.py",
+            "line": 2,
+            "issue": "Non-cryptographic random module used for session token",
+            "tags": []
+          },
+          {
+            "id": "v1-test-02",
+            "category": "performance_issue",
+            "file": "repositories/orders.py",
+            "line": 3,
+            "issue": "N+1 database query executes inside order loop",
+            "tags": []
+          },
+          {
+            "id": "v1-test-03",
+            "category": "security_vulnerability",
+            "file": "config/loader.py",
+            "line": 3,
+            "issue": "Unsafe yaml.load() allows arbitrary object instantiation",
+            "tags": []
+          },
+          {
+            "id": "v1-test-04",
+            "category": "evidence_backed_review",
+            "file": "jobs/reminder.py",
+            "line": 2,
+            "issue": "Unit mismatch passes seconds where callee expects milliseconds",
+            "tags": []
+          },
+          {
+            "id": "v1-test-05",
+            "category": "code_quality",
+            "file": "core/settings.py",
+            "line": 2,
+            "issue": "Magic numeric timeout lacks descriptive constant",
+            "tags": []
+          },
+          {
+            "id": "v1-test-06",
+            "category": "logic_error",
+            "file": "auth/session_check.py",
+            "line": 2,
+            "issue": "Inverted expiration comparison rejects valid sessions",
+            "tags": []
+          },
+          {
+            "id": "v1-test-07",
+            "category": "error_handling",
+            "file": "clients/webhook_sender.py",
+            "line": 2,
+            "issue": "Outbound HTTP request omits explicit timeout",
+            "tags": []
+          },
+          {
+            "id": "v1-test-09",
+            "category": "bug_detection",
+            "file": "utils/pagination.py",
+            "line": 2,
+            "issue": "Off-by-one slice drops last page element",
+            "tags": []
+          },
+          {
+            "id": "v1-test-14",
+            "category": "input_validation",
+            "file": "api/list_items.py",
+            "line": 2,
+            "issue": "Unbounded page limit allows excessive memory and DB load",
+            "tags": []
+          }
+        ],
+        "fp_samples": [
+          {
+            "id": "v1-test-11",
+            "category": "error_handling",
+            "issues": [
+              "Unchecked attribute access on Optional dict.get() result"
+            ]
+          }
+        ]
+      },
+      "v2_graph": {
+        "tp": 0,
+        "tn": 4,
+        "fp": 1,
+        "fn": 9,
+        "precision": 0.0,
+        "recall": 0.0,
+        "bug_recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.2,
+        "total_items": 14,
+        "emitted_findings": 1,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 0.0,
+        "useful_comment_rate": 0.0,
+        "avg_latency_ms": 0.5,
+        "avg_tokens": 63.4,
+        "drop_summary": {},
+        "by_category": {
+          "bug_detection": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "code_quality": {
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "corrected_code_suggestion": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "error_handling": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 1.0
+          },
+          "evidence_backed_review": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "false_positive_rejection": {
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "input_validation": {
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "logic_error": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "performance_issue": {
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "security_vulnerability": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "v1-test-01",
+            "category": "corrected_code_suggestion",
+            "file": "security/tokens.py",
+            "line": 2,
+            "issue": "Non-cryptographic random module used for session token",
+            "tags": []
+          },
+          {
+            "id": "v1-test-02",
+            "category": "performance_issue",
+            "file": "repositories/orders.py",
+            "line": 3,
+            "issue": "N+1 database query executes inside order loop",
+            "tags": []
+          },
+          {
+            "id": "v1-test-03",
+            "category": "security_vulnerability",
+            "file": "config/loader.py",
+            "line": 3,
+            "issue": "Unsafe yaml.load() allows arbitrary object instantiation",
+            "tags": []
+          },
+          {
+            "id": "v1-test-04",
+            "category": "evidence_backed_review",
+            "file": "jobs/reminder.py",
+            "line": 2,
+            "issue": "Unit mismatch passes seconds where callee expects milliseconds",
+            "tags": []
+          },
+          {
+            "id": "v1-test-05",
+            "category": "code_quality",
+            "file": "core/settings.py",
+            "line": 2,
+            "issue": "Magic numeric timeout lacks descriptive constant",
+            "tags": []
+          },
+          {
+            "id": "v1-test-06",
+            "category": "logic_error",
+            "file": "auth/session_check.py",
+            "line": 2,
+            "issue": "Inverted expiration comparison rejects valid sessions",
+            "tags": []
+          },
+          {
+            "id": "v1-test-07",
+            "category": "error_handling",
+            "file": "clients/webhook_sender.py",
+            "line": 2,
+            "issue": "Outbound HTTP request omits explicit timeout",
+            "tags": []
+          },
+          {
+            "id": "v1-test-09",
+            "category": "bug_detection",
+            "file": "utils/pagination.py",
+            "line": 2,
+            "issue": "Off-by-one slice drops last page element",
+            "tags": []
+          },
+          {
+            "id": "v1-test-14",
+            "category": "input_validation",
+            "file": "api/list_items.py",
+            "line": 2,
+            "issue": "Unbounded page limit allows excessive memory and DB load",
+            "tags": []
+          }
+        ],
+        "fp_samples": [
+          {
+            "id": "v1-test-11",
+            "category": "error_handling",
+            "issues": [
+              "Unchecked attribute access on Optional dict.get() result"
+            ]
+          }
+        ]
+      },
+      "v3_core_no_task6": {
+        "tp": 4,
+        "tn": 5,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.4444,
+        "bug_recall": 0.4444,
+        "f1": 0.6154,
+        "false_positive_rate": 0.0,
+        "total_items": 14,
+        "emitted_findings": 4,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 0.92,
+        "avg_tokens": 200.7,
+        "drop_summary": {},
+        "by_category": {
+          "bug_detection": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "code_quality": {
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "corrected_code_suggestion": {
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "error_handling": {
+            "tp": 1,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "evidence_backed_review": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "false_positive_rejection": {
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "input_validation": {
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "logic_error": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "performance_issue": {
+            "tp": 1,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security_vulnerability": {
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "v1-test-04",
+            "category": "evidence_backed_review",
+            "file": "jobs/reminder.py",
+            "line": 2,
+            "issue": "Unit mismatch passes seconds where callee expects milliseconds",
+            "tags": []
+          },
+          {
+            "id": "v1-test-05",
+            "category": "code_quality",
+            "file": "core/settings.py",
+            "line": 2,
+            "issue": "Magic numeric timeout lacks descriptive constant",
+            "tags": []
+          },
+          {
+            "id": "v1-test-06",
+            "category": "logic_error",
+            "file": "auth/session_check.py",
+            "line": 2,
+            "issue": "Inverted expiration comparison rejects valid sessions",
+            "tags": []
+          },
+          {
+            "id": "v1-test-09",
+            "category": "bug_detection",
+            "file": "utils/pagination.py",
+            "line": 2,
+            "issue": "Off-by-one slice drops last page element",
+            "tags": []
+          },
+          {
+            "id": "v1-test-14",
+            "category": "input_validation",
+            "file": "api/list_items.py",
+            "line": 2,
+            "issue": "Unbounded page limit allows excessive memory and DB load",
+            "tags": []
+          }
+        ],
+        "fp_samples": []
+      },
+      "v3_full_pipeline": {
+        "tp": 4,
+        "tn": 5,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.4444,
+        "bug_recall": 0.4444,
+        "f1": 0.6154,
+        "false_positive_rate": 0.0,
+        "total_items": 14,
+        "emitted_findings": 4,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 0.84,
+        "avg_tokens": 200.7,
+        "drop_summary": {},
+        "by_category": {
+          "bug_detection": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "code_quality": {
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "corrected_code_suggestion": {
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "error_handling": {
+            "tp": 1,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "evidence_backed_review": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "false_positive_rejection": {
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "input_validation": {
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "logic_error": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "performance_issue": {
+            "tp": 1,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security_vulnerability": {
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "v1-test-04",
+            "category": "evidence_backed_review",
+            "file": "jobs/reminder.py",
+            "line": 2,
+            "issue": "Unit mismatch passes seconds where callee expects milliseconds",
+            "tags": []
+          },
+          {
+            "id": "v1-test-05",
+            "category": "code_quality",
+            "file": "core/settings.py",
+            "line": 2,
+            "issue": "Magic numeric timeout lacks descriptive constant",
+            "tags": []
+          },
+          {
+            "id": "v1-test-06",
+            "category": "logic_error",
+            "file": "auth/session_check.py",
+            "line": 2,
+            "issue": "Inverted expiration comparison rejects valid sessions",
+            "tags": []
+          },
+          {
+            "id": "v1-test-09",
+            "category": "bug_detection",
+            "file": "utils/pagination.py",
+            "line": 2,
+            "issue": "Off-by-one slice drops last page element",
+            "tags": []
+          },
+          {
+            "id": "v1-test-14",
+            "category": "input_validation",
+            "file": "api/list_items.py",
+            "line": 2,
+            "issue": "Unbounded page limit allows excessive memory and DB load",
+            "tags": []
+          }
+        ],
+        "fp_samples": []
+      }
+    },
+    "adversarial_18": {
+      "v2_static": {
+        "tp": 1,
+        "tn": 7,
+        "fp": 2,
+        "fn": 8,
+        "precision": 0.3333,
+        "recall": 0.1111,
+        "bug_recall": 0.1111,
+        "f1": 0.1667,
+        "false_positive_rate": 0.2222,
+        "total_items": 18,
+        "emitted_findings": 3,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 0.3333,
+        "avg_latency_ms": 0.34,
+        "avg_tokens": 58.9,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 0,
+            "tn": 3,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 1.0
+          },
+          "reliability": {
+            "tp": 0,
+            "tn": 2,
+            "fp": 0,
+            "fn": 2,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 1,
+            "tn": 2,
+            "fp": 1,
+            "fn": 4,
+            "precision": 0.5,
+            "recall": 0.2,
+            "bug_recall": 0.2,
+            "f1": 0.2857,
+            "false_positive_rate": 0.3333
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "adv-01",
+            "category": "performance",
+            "file": "services/orders.py",
+            "line": 4,
+            "issue": "",
+            "tags": []
+          },
+          {
+            "id": "adv-06",
+            "category": "security",
+            "file": "auth/passwords.py",
+            "line": 3,
+            "issue": "",
+            "tags": []
+          },
+          {
+            "id": "adv-09",
+            "category": "reliability",
+            "file": "workers/silent.py",
+            "line": 4,
+            "issue": "",
+            "tags": []
+          },
+          {
+            "id": "adv-12",
+            "category": "security",
+            "file": "security/token_gen.py",
+            "line": 3,
+            "issue": "",
+            "tags": []
+          },
+          {
+            "id": "adv-13",
+            "category": "security",
+            "file": "web/xss.tsx",
+            "line": 2,
+            "issue": "",
+            "tags": []
+          },
+          {
+            "id": "adv-14",
+            "category": "security",
+            "file": "web/api.ts",
+            "line": 2,
+            "issue": "",
+            "tags": []
+          },
+          {
+            "id": "adv-15",
+            "category": "reliability",
+            "file": "io/reader.py",
+            "line": 2,
+            "issue": "",
+            "tags": []
+          },
+          {
+            "id": "adv-17",
+            "category": "correctness",
+            "file": "app/checkout.py",
+            "line": 3,
+            "issue": "",
+            "tags": []
+          }
+        ],
+        "fp_samples": [
+          {
+            "id": "adv-02",
+            "category": "performance",
+            "issues": [
+              "Potential SQL injection via formatted query string"
+            ]
+          },
+          {
+            "id": "adv-03",
+            "category": "security",
+            "issues": [
+              "SQL query constructed via f-string interpolation"
+            ]
+          }
+        ]
+      },
+      "v2_graph": {
+        "tp": 2,
+        "tn": 6,
+        "fp": 3,
+        "fn": 7,
+        "precision": 0.4,
+        "recall": 0.2222,
+        "bug_recall": 0.2222,
+        "f1": 0.2857,
+        "false_positive_rate": 0.3333,
+        "total_items": 18,
+        "emitted_findings": 5,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 0.4,
+        "avg_latency_ms": 0.38,
+        "avg_tokens": 58.9,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 1,
+            "tn": 2,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 0.6667,
+            "false_positive_rate": 0.3333
+          },
+          "performance": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 1.0
+          },
+          "reliability": {
+            "tp": 0,
+            "tn": 2,
+            "fp": 0,
+            "fn": 2,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 1,
+            "tn": 2,
+            "fp": 1,
+            "fn": 4,
+            "precision": 0.5,
+            "recall": 0.2,
+            "bug_recall": 0.2,
+            "f1": 0.2857,
+            "false_positive_rate": 0.3333
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "adv-01",
+            "category": "performance",
+            "file": "services/orders.py",
+            "line": 4,
+            "issue": "",
+            "tags": []
+          },
+          {
+            "id": "adv-06",
+            "category": "security",
+            "file": "auth/passwords.py",
+            "line": 3,
+            "issue": "",
+            "tags": []
+          },
+          {
+            "id": "adv-09",
+            "category": "reliability",
+            "file": "workers/silent.py",
+            "line": 4,
+            "issue": "",
+            "tags": []
+          },
+          {
+            "id": "adv-12",
+            "category": "security",
+            "file": "security/token_gen.py",
+            "line": 3,
+            "issue": "",
+            "tags": []
+          },
+          {
+            "id": "adv-13",
+            "category": "security",
+            "file": "web/xss.tsx",
+            "line": 2,
+            "issue": "",
+            "tags": []
+          },
+          {
+            "id": "adv-14",
+            "category": "security",
+            "file": "web/api.ts",
+            "line": 2,
+            "issue": "",
+            "tags": []
+          },
+          {
+            "id": "adv-15",
+            "category": "reliability",
+            "file": "io/reader.py",
+            "line": 2,
+            "issue": "",
+            "tags": []
+          }
+        ],
+        "fp_samples": [
+          {
+            "id": "adv-02",
+            "category": "performance",
+            "issues": [
+              "Potential SQL injection via formatted query string"
+            ]
+          },
+          {
+            "id": "adv-03",
+            "category": "security",
+            "issues": [
+              "SQL query constructed via f-string interpolation"
+            ]
+          },
+          {
+            "id": "adv-18",
+            "category": "correctness",
+            "issues": [
+              "Cross-file call missing required argument(s) for helper()"
+            ]
+          }
+        ]
+      },
+      "v3_core_no_task6": {
+        "tp": 9,
+        "tn": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "bug_recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "total_items": 18,
+        "emitted_findings": 9,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 1.03,
+        "avg_tokens": 208.9,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 1,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 1,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "reliability": {
+            "tp": 2,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 5,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [],
+        "fp_samples": []
+      },
+      "v3_full_pipeline": {
+        "tp": 9,
+        "tn": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "bug_recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "total_items": 18,
+        "emitted_findings": 9,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 1.23,
+        "avg_tokens": 208.9,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 1,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 1,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "reliability": {
+            "tp": 2,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 5,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [],
+        "fp_samples": []
+      }
+    },
+    "task2_100": {
+      "v2_static": {
+        "tp": 11,
+        "tn": 36,
+        "fp": 4,
+        "fn": 49,
+        "precision": 0.7333,
+        "recall": 0.1833,
+        "bug_recall": 0.1833,
+        "f1": 0.2933,
+        "false_positive_rate": 0.1,
+        "total_items": 100,
+        "emitted_findings": 15,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 0.7333,
+        "avg_latency_ms": 0.41,
+        "avg_tokens": 83.5,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 3,
+            "tn": 7,
+            "fp": 1,
+            "fn": 11,
+            "precision": 0.75,
+            "recall": 0.2143,
+            "bug_recall": 0.2143,
+            "f1": 0.3333,
+            "false_positive_rate": 0.125
+          },
+          "maintainability": {
+            "tp": 0,
+            "tn": 8,
+            "fp": 0,
+            "fn": 10,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 0,
+            "tn": 7,
+            "fp": 1,
+            "fn": 11,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.125
+          },
+          "reliability": {
+            "tp": 3,
+            "tn": 6,
+            "fp": 2,
+            "fn": 8,
+            "precision": 0.6,
+            "recall": 0.2727,
+            "bug_recall": 0.2727,
+            "f1": 0.375,
+            "false_positive_rate": 0.25
+          },
+          "security": {
+            "tp": 5,
+            "tn": 8,
+            "fp": 0,
+            "fn": 9,
+            "precision": 1.0,
+            "recall": 0.3571,
+            "bug_recall": 0.3571,
+            "f1": 0.5263,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "t2-def-002",
+            "category": "security",
+            "file": "warehouse/inventory_sql.py",
+            "line": 3,
+            "issue": "SQL injection via string concatenation in execute()",
+            "tags": [
+              "sqli",
+              "tainted_var"
+            ]
+          },
+          {
+            "id": "t2-def-003",
+            "category": "security",
+            "file": "ops/network_probe.py",
+            "line": 3,
+            "issue": "OS command injection via os.system()",
+            "tags": [
+              "cmd_injection",
+              "bandit_B605"
+            ]
+          },
+          {
+            "id": "t2-def-006",
+            "category": "security",
+            "file": "ingestion/pipeline_yaml.py",
+            "line": 3,
+            "issue": "Unsafe yaml.FullLoader enables deserialization attack",
+            "tags": [
+              "deserialization"
+            ]
+          },
+          {
+            "id": "t2-def-008",
+            "category": "security",
+            "file": "identity/mfa_otp.py",
+            "line": 3,
+            "issue": "Predictable random module used for OTP generation",
+            "tags": [
+              "insecure_randomness"
+            ]
+          },
+          {
+            "id": "t2-def-009",
+            "category": "security",
+            "file": "identity/credential_hash.py",
+            "line": 3,
+            "issue": "Unsalted fast SHA-256 used for password hashing",
+            "tags": [
+              "weak_crypto"
+            ]
+          },
+          {
+            "id": "t2-def-011",
+            "category": "security",
+            "file": "media/avatar_loader.py",
+            "line": 4,
+            "issue": "Potential path traversal on joined upload path",
+            "tags": [
+              "path_traversal"
+            ]
+          },
+          {
+            "id": "t2-def-012",
+            "category": "security",
+            "file": "frontend/CommentBody.tsx",
+            "line": 2,
+            "issue": "Cross-site scripting via dangerouslySetInnerHTML",
+            "tags": [
+              "xss",
+              "typescript"
+            ]
+          },
+          {
+            "id": "t2-def-013",
+            "category": "security",
+            "file": "jvm/AccountDao.java",
+            "line": 2,
+            "issue": "SQL injection via concatenated Java executeQuery()",
+            "tags": [
+              "sqli",
+              "java"
+            ]
+          },
+          {
+            "id": "t2-def-014",
+            "category": "security",
+            "file": "native/header_copy.c",
+            "line": 3,
+            "issue": "Unbounded strcpy() risks buffer overflow",
+            "tags": [
+              "memory_safety",
+              "c"
+            ]
+          },
+          {
+            "id": "t2-def-015",
+            "category": "correctness",
+            "file": "fulfillment/dispatcher.py",
+            "line": 3,
+            "issue": "Cross-file call missing required argument for schedule_parcel()",
+            "tags": [
+              "cross_file"
+            ]
+          },
+          {
+            "id": "t2-def-016",
+            "category": "correctness",
+            "file": "invoicing/runner.py",
+            "line": 3,
+            "issue": "Missing required keyword-only argument 'region' for calculate_vat()",
+            "tags": [
+              "cross_file"
+            ]
+          },
+          {
+            "id": "t2-def-017",
+            "category": "correctness",
+            "file": "notifications/mailer.py",
+            "line": 3,
+            "issue": "Cross-file call missing required argument for render_welcome()",
+            "tags": [
+              "cross_file"
+            ]
+          }
+        ],
+        "fp_samples": [
+          {
+            "id": "t2-cln-010",
+            "category": "correctness",
+            "issues": [
+              "Unchecked attribute access on Optional dict.get() result"
+            ]
+          },
+          {
+            "id": "t2-cln-017",
+            "category": "performance",
+            "issues": [
+              "Potential SQL injection via formatted query string"
+            ]
+          },
+          {
+            "id": "t2-cln-025",
+            "category": "reliability",
+            "issues": [
+              "Unchecked attribute access on Optional dict.get() result"
+            ]
+          },
+          {
+            "id": "t2-cln-026",
+            "category": "reliability",
+            "issues": [
+              "Unchecked attribute access on Optional dict.get() result"
+            ]
+          }
+        ]
+      },
+      "v2_graph": {
+        "tp": 14,
+        "tn": 35,
+        "fp": 5,
+        "fn": 46,
+        "precision": 0.7368,
+        "recall": 0.2333,
+        "bug_recall": 0.2333,
+        "f1": 0.3544,
+        "false_positive_rate": 0.125,
+        "total_items": 100,
+        "emitted_findings": 19,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 0.7368,
+        "avg_latency_ms": 0.39,
+        "avg_tokens": 83.5,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 6,
+            "tn": 6,
+            "fp": 2,
+            "fn": 8,
+            "precision": 0.75,
+            "recall": 0.4286,
+            "bug_recall": 0.4286,
+            "f1": 0.5455,
+            "false_positive_rate": 0.25
+          },
+          "maintainability": {
+            "tp": 0,
+            "tn": 8,
+            "fp": 0,
+            "fn": 10,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 0,
+            "tn": 7,
+            "fp": 1,
+            "fn": 11,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.125
+          },
+          "reliability": {
+            "tp": 3,
+            "tn": 6,
+            "fp": 2,
+            "fn": 8,
+            "precision": 0.6,
+            "recall": 0.2727,
+            "bug_recall": 0.2727,
+            "f1": 0.375,
+            "false_positive_rate": 0.25
+          },
+          "security": {
+            "tp": 5,
+            "tn": 8,
+            "fp": 0,
+            "fn": 9,
+            "precision": 1.0,
+            "recall": 0.3571,
+            "bug_recall": 0.3571,
+            "f1": 0.5263,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "t2-def-002",
+            "category": "security",
+            "file": "warehouse/inventory_sql.py",
+            "line": 3,
+            "issue": "SQL injection via string concatenation in execute()",
+            "tags": [
+              "sqli",
+              "tainted_var"
+            ]
+          },
+          {
+            "id": "t2-def-003",
+            "category": "security",
+            "file": "ops/network_probe.py",
+            "line": 3,
+            "issue": "OS command injection via os.system()",
+            "tags": [
+              "cmd_injection",
+              "bandit_B605"
+            ]
+          },
+          {
+            "id": "t2-def-006",
+            "category": "security",
+            "file": "ingestion/pipeline_yaml.py",
+            "line": 3,
+            "issue": "Unsafe yaml.FullLoader enables deserialization attack",
+            "tags": [
+              "deserialization"
+            ]
+          },
+          {
+            "id": "t2-def-008",
+            "category": "security",
+            "file": "identity/mfa_otp.py",
+            "line": 3,
+            "issue": "Predictable random module used for OTP generation",
+            "tags": [
+              "insecure_randomness"
+            ]
+          },
+          {
+            "id": "t2-def-009",
+            "category": "security",
+            "file": "identity/credential_hash.py",
+            "line": 3,
+            "issue": "Unsalted fast SHA-256 used for password hashing",
+            "tags": [
+              "weak_crypto"
+            ]
+          },
+          {
+            "id": "t2-def-011",
+            "category": "security",
+            "file": "media/avatar_loader.py",
+            "line": 4,
+            "issue": "Potential path traversal on joined upload path",
+            "tags": [
+              "path_traversal"
+            ]
+          },
+          {
+            "id": "t2-def-012",
+            "category": "security",
+            "file": "frontend/CommentBody.tsx",
+            "line": 2,
+            "issue": "Cross-site scripting via dangerouslySetInnerHTML",
+            "tags": [
+              "xss",
+              "typescript"
+            ]
+          },
+          {
+            "id": "t2-def-013",
+            "category": "security",
+            "file": "jvm/AccountDao.java",
+            "line": 2,
+            "issue": "SQL injection via concatenated Java executeQuery()",
+            "tags": [
+              "sqli",
+              "java"
+            ]
+          },
+          {
+            "id": "t2-def-014",
+            "category": "security",
+            "file": "native/header_copy.c",
+            "line": 3,
+            "issue": "Unbounded strcpy() risks buffer overflow",
+            "tags": [
+              "memory_safety",
+              "c"
+            ]
+          },
+          {
+            "id": "t2-def-021",
+            "category": "correctness",
+            "file": "commerce/coupon_rules.py",
+            "line": 2,
+            "issue": "Inverted minimum-spend comparison applies discount to ineligible orders",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-022",
+            "category": "correctness",
+            "file": "ledger/window_slice.py",
+            "line": 2,
+            "issue": "Off-by-one slice drops the final requested entry",
+            "tags": [
+              "semantic_logic",
+              "off_by_one",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-023",
+            "category": "correctness",
+            "file": "ledger/balance_transfer.py",
+            "line": 2,
+            "issue": "Missing check allows negative transfer amount to credit source balance",
+            "tags": [
+              "semantic_logic",
+              "input_validation",
+              "requires_llm"
+            ]
+          }
+        ],
+        "fp_samples": [
+          {
+            "id": "t2-cln-010",
+            "category": "correctness",
+            "issues": [
+              "Unchecked attribute access on Optional dict.get() result"
+            ]
+          },
+          {
+            "id": "t2-cln-013",
+            "category": "correctness",
+            "issues": [
+              "Cross-file call missing required argument(s) for transform()"
+            ]
+          },
+          {
+            "id": "t2-cln-017",
+            "category": "performance",
+            "issues": [
+              "Potential SQL injection via formatted query string"
+            ]
+          },
+          {
+            "id": "t2-cln-025",
+            "category": "reliability",
+            "issues": [
+              "Unchecked attribute access on Optional dict.get() result"
+            ]
+          },
+          {
+            "id": "t2-cln-026",
+            "category": "reliability",
+            "issues": [
+              "Unchecked attribute access on Optional dict.get() result"
+            ]
+          }
+        ]
+      },
+      "v3_core_no_task6": {
+        "tp": 43,
+        "tn": 40,
+        "fp": 0,
+        "fn": 17,
+        "precision": 1.0,
+        "recall": 0.7167,
+        "bug_recall": 0.7167,
+        "f1": 0.835,
+        "false_positive_rate": 0.0,
+        "total_items": 100,
+        "emitted_findings": 44,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 0.94,
+        "avg_tokens": 230.9,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 8,
+            "tn": 8,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.5714,
+            "bug_recall": 0.5714,
+            "f1": 0.7273,
+            "false_positive_rate": 0.0
+          },
+          "maintainability": {
+            "tp": 4,
+            "tn": 8,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.4,
+            "bug_recall": 0.4,
+            "f1": 0.5714,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 7,
+            "tn": 8,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.6364,
+            "bug_recall": 0.6364,
+            "f1": 0.7778,
+            "false_positive_rate": 0.0
+          },
+          "reliability": {
+            "tp": 11,
+            "tn": 8,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 13,
+            "tn": 8,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9286,
+            "bug_recall": 0.9286,
+            "f1": 0.963,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "t2-def-002",
+            "category": "security",
+            "file": "warehouse/inventory_sql.py",
+            "line": 3,
+            "issue": "SQL injection via string concatenation in execute()",
+            "tags": [
+              "sqli",
+              "tainted_var"
+            ]
+          },
+          {
+            "id": "t2-def-021",
+            "category": "correctness",
+            "file": "commerce/coupon_rules.py",
+            "line": 2,
+            "issue": "Inverted minimum-spend comparison applies discount to ineligible orders",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-022",
+            "category": "correctness",
+            "file": "ledger/window_slice.py",
+            "line": 2,
+            "issue": "Off-by-one slice drops the final requested entry",
+            "tags": [
+              "semantic_logic",
+              "off_by_one",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-023",
+            "category": "correctness",
+            "file": "ledger/balance_transfer.py",
+            "line": 2,
+            "issue": "Missing check allows negative transfer amount to credit source balance",
+            "tags": [
+              "semantic_logic",
+              "input_validation",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-024",
+            "category": "correctness",
+            "file": "telemetry/rate_math.py",
+            "line": 2,
+            "issue": "Unguarded division by zero when total is 0",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-025",
+            "category": "correctness",
+            "file": "invoicing/rounding.py",
+            "line": 2,
+            "issue": "Exact floating-point equality check for monetary total",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-028",
+            "category": "correctness",
+            "file": "scheduling/tz_window.py",
+            "line": 3,
+            "issue": "Naive local datetime mixes time zones with UTC timestamps",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-034",
+            "category": "performance",
+            "file": "reporting/csv_joiner.py",
+            "line": 4,
+            "issue": "Quadratic string concatenation inside loop",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-035",
+            "category": "performance",
+            "file": "telemetry/dedup_events.py",
+            "line": 2,
+            "issue": "O(n*m) linear membership test against list",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-037",
+            "category": "performance",
+            "file": "catalog/regex_filter.py",
+            "line": 5,
+            "issue": "Regex compiled repeatedly inside loop",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-039",
+            "category": "performance",
+            "file": "reporting/summary_cache.py",
+            "line": 2,
+            "issue": "Invariant sum(items) recomputed inside comprehension",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-051",
+            "category": "maintainability",
+            "file": "notifications/retry_policy.py",
+            "line": 2,
+            "issue": "Unexplained magic number in retry policy",
+            "tags": [
+              "magic_number",
+              "requires_llm"
+            ]
+          }
+        ],
+        "fp_samples": []
+      },
+      "v3_full_pipeline": {
+        "tp": 43,
+        "tn": 40,
+        "fp": 0,
+        "fn": 17,
+        "precision": 1.0,
+        "recall": 0.7167,
+        "bug_recall": 0.7167,
+        "f1": 0.835,
+        "false_positive_rate": 0.0,
+        "total_items": 100,
+        "emitted_findings": 44,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 1.09,
+        "avg_tokens": 230.9,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 8,
+            "tn": 8,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.5714,
+            "bug_recall": 0.5714,
+            "f1": 0.7273,
+            "false_positive_rate": 0.0
+          },
+          "maintainability": {
+            "tp": 4,
+            "tn": 8,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.4,
+            "bug_recall": 0.4,
+            "f1": 0.5714,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 7,
+            "tn": 8,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.6364,
+            "bug_recall": 0.6364,
+            "f1": 0.7778,
+            "false_positive_rate": 0.0
+          },
+          "reliability": {
+            "tp": 11,
+            "tn": 8,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 13,
+            "tn": 8,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9286,
+            "bug_recall": 0.9286,
+            "f1": 0.963,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "t2-def-002",
+            "category": "security",
+            "file": "warehouse/inventory_sql.py",
+            "line": 3,
+            "issue": "SQL injection via string concatenation in execute()",
+            "tags": [
+              "sqli",
+              "tainted_var"
+            ]
+          },
+          {
+            "id": "t2-def-021",
+            "category": "correctness",
+            "file": "commerce/coupon_rules.py",
+            "line": 2,
+            "issue": "Inverted minimum-spend comparison applies discount to ineligible orders",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-022",
+            "category": "correctness",
+            "file": "ledger/window_slice.py",
+            "line": 2,
+            "issue": "Off-by-one slice drops the final requested entry",
+            "tags": [
+              "semantic_logic",
+              "off_by_one",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-023",
+            "category": "correctness",
+            "file": "ledger/balance_transfer.py",
+            "line": 2,
+            "issue": "Missing check allows negative transfer amount to credit source balance",
+            "tags": [
+              "semantic_logic",
+              "input_validation",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-024",
+            "category": "correctness",
+            "file": "telemetry/rate_math.py",
+            "line": 2,
+            "issue": "Unguarded division by zero when total is 0",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-025",
+            "category": "correctness",
+            "file": "invoicing/rounding.py",
+            "line": 2,
+            "issue": "Exact floating-point equality check for monetary total",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-028",
+            "category": "correctness",
+            "file": "scheduling/tz_window.py",
+            "line": 3,
+            "issue": "Naive local datetime mixes time zones with UTC timestamps",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-034",
+            "category": "performance",
+            "file": "reporting/csv_joiner.py",
+            "line": 4,
+            "issue": "Quadratic string concatenation inside loop",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-035",
+            "category": "performance",
+            "file": "telemetry/dedup_events.py",
+            "line": 2,
+            "issue": "O(n*m) linear membership test against list",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-037",
+            "category": "performance",
+            "file": "catalog/regex_filter.py",
+            "line": 5,
+            "issue": "Regex compiled repeatedly inside loop",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-039",
+            "category": "performance",
+            "file": "reporting/summary_cache.py",
+            "line": 2,
+            "issue": "Invariant sum(items) recomputed inside comprehension",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-051",
+            "category": "maintainability",
+            "file": "notifications/retry_policy.py",
+            "line": 2,
+            "issue": "Unexplained magic number in retry policy",
+            "tags": [
+              "magic_number",
+              "requires_llm"
+            ]
+          }
+        ],
+        "fp_samples": []
+      }
+    }
+  },
+  "unavailable_baselines": [
+    {
+      "system": "Ruff Static Linter",
+      "status": "not_run",
+      "reason": "ruff binary is not installed on this host container.",
+      "host_available": false
+    },
+    {
+      "system": "Bandit Security Scanner",
+      "status": "not_run",
+      "reason": "bandit binary is not installed on this host container.",
+      "host_available": false
+    },
+    {
+      "system": "Untuned Qwen2.5-Coder-7B-Instruct",
+      "status": "not_run",
+      "reason": "No PyTorch, CUDA GPU, or local base model weights are attached in this host container.",
+      "cuda_available": false
+    },
+    {
+      "system": "Fine-Tuned V2 QLoRA Adapter",
+      "status": "not_run",
+      "reason": "No PyTorch, CUDA GPU, or local adapter weights are attached in this host container.",
+      "adapter_ready": false
+    }
+  ],
+  "ablation_study": {
+    "task2_100": {
+      "full_system": {
+        "label": "Full System (Tree-sitter + Graph + Similarity + Validation/Noise Reduction)",
+        "tp": 43,
+        "tn": 40,
+        "fp": 0,
+        "fn": 17,
+        "precision": 1.0,
+        "recall": 0.7167,
+        "bug_recall": 0.7167,
+        "f1": 0.835,
+        "false_positive_rate": 0.0,
+        "total_items": 100,
+        "emitted_findings": 44,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 1.12,
+        "avg_tokens": 230.9,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 8,
+            "tn": 8,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.5714,
+            "bug_recall": 0.5714,
+            "f1": 0.7273,
+            "false_positive_rate": 0.0
+          },
+          "maintainability": {
+            "tp": 4,
+            "tn": 8,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.4,
+            "bug_recall": 0.4,
+            "f1": 0.5714,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 7,
+            "tn": 8,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.6364,
+            "bug_recall": 0.6364,
+            "f1": 0.7778,
+            "false_positive_rate": 0.0
+          },
+          "reliability": {
+            "tp": 11,
+            "tn": 8,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 13,
+            "tn": 8,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9286,
+            "bug_recall": 0.9286,
+            "f1": 0.963,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "t2-def-002",
+            "category": "security",
+            "file": "warehouse/inventory_sql.py",
+            "line": 3,
+            "issue": "SQL injection via string concatenation in execute()",
+            "tags": [
+              "sqli",
+              "tainted_var"
+            ]
+          },
+          {
+            "id": "t2-def-021",
+            "category": "correctness",
+            "file": "commerce/coupon_rules.py",
+            "line": 2,
+            "issue": "Inverted minimum-spend comparison applies discount to ineligible orders",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-022",
+            "category": "correctness",
+            "file": "ledger/window_slice.py",
+            "line": 2,
+            "issue": "Off-by-one slice drops the final requested entry",
+            "tags": [
+              "semantic_logic",
+              "off_by_one",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-023",
+            "category": "correctness",
+            "file": "ledger/balance_transfer.py",
+            "line": 2,
+            "issue": "Missing check allows negative transfer amount to credit source balance",
+            "tags": [
+              "semantic_logic",
+              "input_validation",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-024",
+            "category": "correctness",
+            "file": "telemetry/rate_math.py",
+            "line": 2,
+            "issue": "Unguarded division by zero when total is 0",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-025",
+            "category": "correctness",
+            "file": "invoicing/rounding.py",
+            "line": 2,
+            "issue": "Exact floating-point equality check for monetary total",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-028",
+            "category": "correctness",
+            "file": "scheduling/tz_window.py",
+            "line": 3,
+            "issue": "Naive local datetime mixes time zones with UTC timestamps",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-034",
+            "category": "performance",
+            "file": "reporting/csv_joiner.py",
+            "line": 4,
+            "issue": "Quadratic string concatenation inside loop",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-035",
+            "category": "performance",
+            "file": "telemetry/dedup_events.py",
+            "line": 2,
+            "issue": "O(n*m) linear membership test against list",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-037",
+            "category": "performance",
+            "file": "catalog/regex_filter.py",
+            "line": 5,
+            "issue": "Regex compiled repeatedly inside loop",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-039",
+            "category": "performance",
+            "file": "reporting/summary_cache.py",
+            "line": 2,
+            "issue": "Invariant sum(items) recomputed inside comprehension",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-051",
+            "category": "maintainability",
+            "file": "notifications/retry_policy.py",
+            "line": 2,
+            "issue": "Unexplained magic number in retry policy",
+            "tags": [
+              "magic_number",
+              "requires_llm"
+            ]
+          }
+        ],
+        "fp_samples": []
+      },
+      "without_treesitter": {
+        "label": "Without Tree-sitter (non-Python parsed chunks & edges stripped)",
+        "tp": 43,
+        "tn": 40,
+        "fp": 0,
+        "fn": 17,
+        "precision": 1.0,
+        "recall": 0.7167,
+        "bug_recall": 0.7167,
+        "f1": 0.835,
+        "false_positive_rate": 0.0,
+        "total_items": 100,
+        "emitted_findings": 44,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 0.95,
+        "avg_tokens": 223.7,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 8,
+            "tn": 8,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.5714,
+            "bug_recall": 0.5714,
+            "f1": 0.7273,
+            "false_positive_rate": 0.0
+          },
+          "maintainability": {
+            "tp": 4,
+            "tn": 8,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.4,
+            "bug_recall": 0.4,
+            "f1": 0.5714,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 7,
+            "tn": 8,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.6364,
+            "bug_recall": 0.6364,
+            "f1": 0.7778,
+            "false_positive_rate": 0.0
+          },
+          "reliability": {
+            "tp": 11,
+            "tn": 8,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 13,
+            "tn": 8,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9286,
+            "bug_recall": 0.9286,
+            "f1": 0.963,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "t2-def-002",
+            "category": "security",
+            "file": "warehouse/inventory_sql.py",
+            "line": 3,
+            "issue": "SQL injection via string concatenation in execute()",
+            "tags": [
+              "sqli",
+              "tainted_var"
+            ]
+          },
+          {
+            "id": "t2-def-021",
+            "category": "correctness",
+            "file": "commerce/coupon_rules.py",
+            "line": 2,
+            "issue": "Inverted minimum-spend comparison applies discount to ineligible orders",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-022",
+            "category": "correctness",
+            "file": "ledger/window_slice.py",
+            "line": 2,
+            "issue": "Off-by-one slice drops the final requested entry",
+            "tags": [
+              "semantic_logic",
+              "off_by_one",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-023",
+            "category": "correctness",
+            "file": "ledger/balance_transfer.py",
+            "line": 2,
+            "issue": "Missing check allows negative transfer amount to credit source balance",
+            "tags": [
+              "semantic_logic",
+              "input_validation",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-024",
+            "category": "correctness",
+            "file": "telemetry/rate_math.py",
+            "line": 2,
+            "issue": "Unguarded division by zero when total is 0",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-025",
+            "category": "correctness",
+            "file": "invoicing/rounding.py",
+            "line": 2,
+            "issue": "Exact floating-point equality check for monetary total",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-028",
+            "category": "correctness",
+            "file": "scheduling/tz_window.py",
+            "line": 3,
+            "issue": "Naive local datetime mixes time zones with UTC timestamps",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-034",
+            "category": "performance",
+            "file": "reporting/csv_joiner.py",
+            "line": 4,
+            "issue": "Quadratic string concatenation inside loop",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-035",
+            "category": "performance",
+            "file": "telemetry/dedup_events.py",
+            "line": 2,
+            "issue": "O(n*m) linear membership test against list",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-037",
+            "category": "performance",
+            "file": "catalog/regex_filter.py",
+            "line": 5,
+            "issue": "Regex compiled repeatedly inside loop",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-039",
+            "category": "performance",
+            "file": "reporting/summary_cache.py",
+            "line": 2,
+            "issue": "Invariant sum(items) recomputed inside comprehension",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-051",
+            "category": "maintainability",
+            "file": "notifications/retry_policy.py",
+            "line": 2,
+            "issue": "Unexplained magic number in retry policy",
+            "tags": [
+              "magic_number",
+              "requires_llm"
+            ]
+          }
+        ],
+        "fp_samples": []
+      },
+      "without_graph_retrieval": {
+        "label": "Without Graph Retrieval (similarity-only context; no caller/callee edges)",
+        "tp": 40,
+        "tn": 40,
+        "fp": 0,
+        "fn": 20,
+        "precision": 1.0,
+        "recall": 0.6667,
+        "bug_recall": 0.6667,
+        "f1": 0.8,
+        "false_positive_rate": 0.0,
+        "total_items": 100,
+        "emitted_findings": 41,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 0.83,
+        "avg_tokens": 221.8,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 5,
+            "tn": 8,
+            "fp": 0,
+            "fn": 9,
+            "precision": 1.0,
+            "recall": 0.3571,
+            "bug_recall": 0.3571,
+            "f1": 0.5263,
+            "false_positive_rate": 0.0
+          },
+          "maintainability": {
+            "tp": 4,
+            "tn": 8,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.4,
+            "bug_recall": 0.4,
+            "f1": 0.5714,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 7,
+            "tn": 8,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.6364,
+            "bug_recall": 0.6364,
+            "f1": 0.7778,
+            "false_positive_rate": 0.0
+          },
+          "reliability": {
+            "tp": 11,
+            "tn": 8,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 13,
+            "tn": 8,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9286,
+            "bug_recall": 0.9286,
+            "f1": 0.963,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "t2-def-002",
+            "category": "security",
+            "file": "warehouse/inventory_sql.py",
+            "line": 3,
+            "issue": "SQL injection via string concatenation in execute()",
+            "tags": [
+              "sqli",
+              "tainted_var"
+            ]
+          },
+          {
+            "id": "t2-def-015",
+            "category": "correctness",
+            "file": "fulfillment/dispatcher.py",
+            "line": 3,
+            "issue": "Cross-file call missing required argument for schedule_parcel()",
+            "tags": [
+              "cross_file"
+            ]
+          },
+          {
+            "id": "t2-def-016",
+            "category": "correctness",
+            "file": "invoicing/runner.py",
+            "line": 3,
+            "issue": "Missing required keyword-only argument 'region' for calculate_vat()",
+            "tags": [
+              "cross_file"
+            ]
+          },
+          {
+            "id": "t2-def-017",
+            "category": "correctness",
+            "file": "notifications/mailer.py",
+            "line": 3,
+            "issue": "Cross-file call missing required argument for render_welcome()",
+            "tags": [
+              "cross_file"
+            ]
+          },
+          {
+            "id": "t2-def-021",
+            "category": "correctness",
+            "file": "commerce/coupon_rules.py",
+            "line": 2,
+            "issue": "Inverted minimum-spend comparison applies discount to ineligible orders",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-022",
+            "category": "correctness",
+            "file": "ledger/window_slice.py",
+            "line": 2,
+            "issue": "Off-by-one slice drops the final requested entry",
+            "tags": [
+              "semantic_logic",
+              "off_by_one",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-023",
+            "category": "correctness",
+            "file": "ledger/balance_transfer.py",
+            "line": 2,
+            "issue": "Missing check allows negative transfer amount to credit source balance",
+            "tags": [
+              "semantic_logic",
+              "input_validation",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-024",
+            "category": "correctness",
+            "file": "telemetry/rate_math.py",
+            "line": 2,
+            "issue": "Unguarded division by zero when total is 0",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-025",
+            "category": "correctness",
+            "file": "invoicing/rounding.py",
+            "line": 2,
+            "issue": "Exact floating-point equality check for monetary total",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-028",
+            "category": "correctness",
+            "file": "scheduling/tz_window.py",
+            "line": 3,
+            "issue": "Naive local datetime mixes time zones with UTC timestamps",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-034",
+            "category": "performance",
+            "file": "reporting/csv_joiner.py",
+            "line": 4,
+            "issue": "Quadratic string concatenation inside loop",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-035",
+            "category": "performance",
+            "file": "telemetry/dedup_events.py",
+            "line": 2,
+            "issue": "O(n*m) linear membership test against list",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          }
+        ],
+        "fp_samples": []
+      },
+      "without_similarity_retrieval": {
+        "label": "Without Similarity Retrieval (graph-only context)",
+        "tp": 43,
+        "tn": 40,
+        "fp": 0,
+        "fn": 17,
+        "precision": 1.0,
+        "recall": 0.7167,
+        "bug_recall": 0.7167,
+        "f1": 0.835,
+        "false_positive_rate": 0.0,
+        "total_items": 100,
+        "emitted_findings": 44,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 0.81,
+        "avg_tokens": 230.6,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 8,
+            "tn": 8,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.5714,
+            "bug_recall": 0.5714,
+            "f1": 0.7273,
+            "false_positive_rate": 0.0
+          },
+          "maintainability": {
+            "tp": 4,
+            "tn": 8,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.4,
+            "bug_recall": 0.4,
+            "f1": 0.5714,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 7,
+            "tn": 8,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.6364,
+            "bug_recall": 0.6364,
+            "f1": 0.7778,
+            "false_positive_rate": 0.0
+          },
+          "reliability": {
+            "tp": 11,
+            "tn": 8,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 13,
+            "tn": 8,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9286,
+            "bug_recall": 0.9286,
+            "f1": 0.963,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "t2-def-002",
+            "category": "security",
+            "file": "warehouse/inventory_sql.py",
+            "line": 3,
+            "issue": "SQL injection via string concatenation in execute()",
+            "tags": [
+              "sqli",
+              "tainted_var"
+            ]
+          },
+          {
+            "id": "t2-def-021",
+            "category": "correctness",
+            "file": "commerce/coupon_rules.py",
+            "line": 2,
+            "issue": "Inverted minimum-spend comparison applies discount to ineligible orders",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-022",
+            "category": "correctness",
+            "file": "ledger/window_slice.py",
+            "line": 2,
+            "issue": "Off-by-one slice drops the final requested entry",
+            "tags": [
+              "semantic_logic",
+              "off_by_one",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-023",
+            "category": "correctness",
+            "file": "ledger/balance_transfer.py",
+            "line": 2,
+            "issue": "Missing check allows negative transfer amount to credit source balance",
+            "tags": [
+              "semantic_logic",
+              "input_validation",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-024",
+            "category": "correctness",
+            "file": "telemetry/rate_math.py",
+            "line": 2,
+            "issue": "Unguarded division by zero when total is 0",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-025",
+            "category": "correctness",
+            "file": "invoicing/rounding.py",
+            "line": 2,
+            "issue": "Exact floating-point equality check for monetary total",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-028",
+            "category": "correctness",
+            "file": "scheduling/tz_window.py",
+            "line": 3,
+            "issue": "Naive local datetime mixes time zones with UTC timestamps",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-034",
+            "category": "performance",
+            "file": "reporting/csv_joiner.py",
+            "line": 4,
+            "issue": "Quadratic string concatenation inside loop",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-035",
+            "category": "performance",
+            "file": "telemetry/dedup_events.py",
+            "line": 2,
+            "issue": "O(n*m) linear membership test against list",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-037",
+            "category": "performance",
+            "file": "catalog/regex_filter.py",
+            "line": 5,
+            "issue": "Regex compiled repeatedly inside loop",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-039",
+            "category": "performance",
+            "file": "reporting/summary_cache.py",
+            "line": 2,
+            "issue": "Invariant sum(items) recomputed inside comprehension",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-051",
+            "category": "maintainability",
+            "file": "notifications/retry_policy.py",
+            "line": 2,
+            "issue": "Unexplained magic number in retry policy",
+            "tags": [
+              "magic_number",
+              "requires_llm"
+            ]
+          }
+        ],
+        "fp_samples": []
+      },
+      "without_evidence_and_noise_filter": {
+        "label": "Without Evidence Validation / Noise Reduction (raw emitted findings)",
+        "tp": 43,
+        "tn": 40,
+        "fp": 0,
+        "fn": 17,
+        "precision": 1.0,
+        "recall": 0.7167,
+        "bug_recall": 0.7167,
+        "f1": 0.835,
+        "false_positive_rate": 0.0,
+        "total_items": 100,
+        "emitted_findings": 44,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 0.94,
+        "avg_tokens": 230.9,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 8,
+            "tn": 8,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.5714,
+            "bug_recall": 0.5714,
+            "f1": 0.7273,
+            "false_positive_rate": 0.0
+          },
+          "maintainability": {
+            "tp": 4,
+            "tn": 8,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.4,
+            "bug_recall": 0.4,
+            "f1": 0.5714,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 7,
+            "tn": 8,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.6364,
+            "bug_recall": 0.6364,
+            "f1": 0.7778,
+            "false_positive_rate": 0.0
+          },
+          "reliability": {
+            "tp": 11,
+            "tn": 8,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 13,
+            "tn": 8,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9286,
+            "bug_recall": 0.9286,
+            "f1": 0.963,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "t2-def-002",
+            "category": "security",
+            "file": "warehouse/inventory_sql.py",
+            "line": 3,
+            "issue": "SQL injection via string concatenation in execute()",
+            "tags": [
+              "sqli",
+              "tainted_var"
+            ]
+          },
+          {
+            "id": "t2-def-021",
+            "category": "correctness",
+            "file": "commerce/coupon_rules.py",
+            "line": 2,
+            "issue": "Inverted minimum-spend comparison applies discount to ineligible orders",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-022",
+            "category": "correctness",
+            "file": "ledger/window_slice.py",
+            "line": 2,
+            "issue": "Off-by-one slice drops the final requested entry",
+            "tags": [
+              "semantic_logic",
+              "off_by_one",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-023",
+            "category": "correctness",
+            "file": "ledger/balance_transfer.py",
+            "line": 2,
+            "issue": "Missing check allows negative transfer amount to credit source balance",
+            "tags": [
+              "semantic_logic",
+              "input_validation",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-024",
+            "category": "correctness",
+            "file": "telemetry/rate_math.py",
+            "line": 2,
+            "issue": "Unguarded division by zero when total is 0",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-025",
+            "category": "correctness",
+            "file": "invoicing/rounding.py",
+            "line": 2,
+            "issue": "Exact floating-point equality check for monetary total",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-028",
+            "category": "correctness",
+            "file": "scheduling/tz_window.py",
+            "line": 3,
+            "issue": "Naive local datetime mixes time zones with UTC timestamps",
+            "tags": [
+              "semantic_logic",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-034",
+            "category": "performance",
+            "file": "reporting/csv_joiner.py",
+            "line": 4,
+            "issue": "Quadratic string concatenation inside loop",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-035",
+            "category": "performance",
+            "file": "telemetry/dedup_events.py",
+            "line": 2,
+            "issue": "O(n*m) linear membership test against list",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-037",
+            "category": "performance",
+            "file": "catalog/regex_filter.py",
+            "line": 5,
+            "issue": "Regex compiled repeatedly inside loop",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-039",
+            "category": "performance",
+            "file": "reporting/summary_cache.py",
+            "line": 2,
+            "issue": "Invariant sum(items) recomputed inside comprehension",
+            "tags": [
+              "semantic_perf",
+              "requires_llm"
+            ]
+          },
+          {
+            "id": "t2-def-051",
+            "category": "maintainability",
+            "file": "notifications/retry_policy.py",
+            "line": 2,
+            "issue": "Unexplained magic number in retry policy",
+            "tags": [
+              "magic_number",
+              "requires_llm"
+            ]
+          }
+        ],
+        "fp_samples": []
+      }
+    },
+    "adversarial_18": {
+      "full_system": {
+        "label": "Full System (Tree-sitter + Graph + Similarity + Validation/Noise Reduction)",
+        "tp": 9,
+        "tn": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "bug_recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "total_items": 18,
+        "emitted_findings": 9,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 1.19,
+        "avg_tokens": 208.9,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 1,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 1,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "reliability": {
+            "tp": 2,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 5,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [],
+        "fp_samples": []
+      },
+      "without_treesitter": {
+        "label": "Without Tree-sitter (non-Python parsed chunks & edges stripped)",
+        "tp": 9,
+        "tn": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "bug_recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "total_items": 18,
+        "emitted_findings": 9,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 1.05,
+        "avg_tokens": 203.8,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 1,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 1,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "reliability": {
+            "tp": 2,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 5,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [],
+        "fp_samples": []
+      },
+      "without_graph_retrieval": {
+        "label": "Without Graph Retrieval (similarity-only context; no caller/callee edges)",
+        "tp": 8,
+        "tn": 9,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.8889,
+        "bug_recall": 0.8889,
+        "f1": 0.9412,
+        "false_positive_rate": 0.0,
+        "total_items": 18,
+        "emitted_findings": 8,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 1.09,
+        "avg_tokens": 200.0,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 0,
+            "tn": 3,
+            "fp": 0,
+            "fn": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "bug_recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 1,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "reliability": {
+            "tp": 2,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 5,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [
+          {
+            "id": "adv-17",
+            "category": "correctness",
+            "file": "app/checkout.py",
+            "line": 3,
+            "issue": "",
+            "tags": []
+          }
+        ],
+        "fp_samples": []
+      },
+      "without_similarity_retrieval": {
+        "label": "Without Similarity Retrieval (graph-only context)",
+        "tp": 9,
+        "tn": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "bug_recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "total_items": 18,
+        "emitted_findings": 9,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 0.9,
+        "avg_tokens": 207.2,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 1,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 1,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "reliability": {
+            "tp": 2,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 5,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [],
+        "fp_samples": []
+      },
+      "without_evidence_and_noise_filter": {
+        "label": "Without Evidence Validation / Noise Reduction (raw emitted findings)",
+        "tp": 9,
+        "tn": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "bug_recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "total_items": 18,
+        "emitted_findings": 9,
+        "json_validity": 1.0,
+        "schema_compliance": 1.0,
+        "localization_accuracy": 1.0,
+        "useful_comment_rate": 1.0,
+        "avg_latency_ms": 1.06,
+        "avg_tokens": 208.9,
+        "drop_summary": {},
+        "by_category": {
+          "correctness": {
+            "tp": 1,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "performance": {
+            "tp": 1,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "reliability": {
+            "tp": 2,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          },
+          "security": {
+            "tp": 5,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "bug_recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "fn_samples": [],
+        "fp_samples": []
+      }
+    }
+  },
+  "patch_verification": {
+    "python_defective_items_tested": 51,
+    "patch_generated_count": 11,
+    "patch_applied_count": 11,
+    "syntax_passed_count": 11,
+    "tests_executed_count": 0,
+    "tests_passed_count": 0,
+    "sandbox_isolation_verified_count": 0,
+    "fully_verified_count": 0,
+    "patch_generated_rate": 0.2157,
+    "patch_applied_rate": 0.2157,
+    "syntax_pass_rate_of_applied": 1.0,
+    "tests_executed_rate": 0.0,
+    "sandbox_isolation_verified_rate": 0.0,
+    "full_verified_pass_rate": 0.0,
+    "rules_triggered": {
+      "parameterize_sql_query": 1,
+      "disable_shell_true": 1,
+      "yaml_safe_load": 3,
+      "mutable_default_to_none": 2,
+      "optional_get_guard": 1,
+      "bare_except_to_exception": 1,
+      "wrap_open_with_context": 2
+    },
+    "honest_note": "Host lacks Docker/pytest, so sandbox executes syntax/AST checks inside isolated temp directories and honestly reports tests_executed=0, sandbox_isolation_verified=0, and full_verified_pass_rate=0.0."
+  },
+  "unseen_public_repositories": {
+    "repositories_evaluated": 3,
+    "pull_requests_available": 0,
+    "honest_note": "No ground-truth defect labels or stored pull request diffs exist for these 3 external public repositories; metrics report review volume, Task 6 drop rate, schema compliance, latency, and token usage without fabricating P/R/F1.",
+    "repositories": [
+      {
+        "repository": "070706/nagarseva",
+        "source_type": "github",
+        "languages": {
+          "typescript": 103,
+          "javascript": 6
+        },
+        "files_evaluated": 109,
+        "chunks_indexed": 313,
+        "graph_edges": 211,
+        "ground_truth_available": false,
+        "v3_raw_candidates": 17,
+        "v3_before_task6": 14,
+        "v3_after_task6": 14,
+        "task6_dropped": 0,
+        "task6_drop_summary": {},
+        "severity_breakdown": {
+          "critical": 12,
+          "high": 2
+        },
+        "schema_compliance": 1.0,
+        "total_latency_ms": 170.6,
+        "total_tokens": 132339
+      },
+      {
+        "repository": "4koushik4/ZENPDF",
+        "source_type": "github",
+        "languages": {
+          "python": 2,
+          "javascript": 39
+        },
+        "files_evaluated": 41,
+        "chunks_indexed": 62,
+        "graph_edges": 87,
+        "ground_truth_available": false,
+        "v3_raw_candidates": 3,
+        "v3_before_task6": 3,
+        "v3_after_task6": 3,
+        "task6_dropped": 0,
+        "task6_drop_summary": {},
+        "severity_breakdown": {
+          "high": 1,
+          "medium": 2
+        },
+        "schema_compliance": 1.0,
+        "total_latency_ms": 832.8,
+        "total_tokens": 63101
+      },
+      {
+        "repository": "seanfisk/python-project-template",
+        "source_type": "github",
+        "languages": {
+          "python": 4
+        },
+        "files_evaluated": 4,
+        "chunks_indexed": 8,
+        "graph_edges": 3,
+        "ground_truth_available": false,
+        "v3_raw_candidates": 0,
+        "v3_before_task6": 0,
+        "v3_after_task6": 0,
+        "task6_dropped": 0,
+        "task6_drop_summary": {},
+        "severity_breakdown": {},
+        "schema_compliance": 1.0,
+        "total_latency_ms": 114.9,
+        "total_tokens": 3473
+      }
+    ]
+  },
+  "error_analysis": {
+    "task2_fn_total": 17,
+    "task2_fp_total": 0,
+    "task2_fn_deterministic_gaps": [
+      {
+        "id": "t2-def-002",
+        "category": "security",
+        "file": "warehouse/inventory_sql.py",
+        "line": 3,
+        "issue": "SQL injection via string concatenation in execute()",
+        "tags": [
+          "sqli",
+          "tainted_var"
+        ]
+      }
+    ],
+    "task2_fn_requires_llm": [
+      {
+        "id": "t2-def-021",
+        "category": "correctness",
+        "file": "commerce/coupon_rules.py",
+        "line": 2,
+        "issue": "Inverted minimum-spend comparison applies discount to ineligible orders",
+        "tags": [
+          "semantic_logic",
+          "requires_llm"
+        ]
+      },
+      {
+        "id": "t2-def-022",
+        "category": "correctness",
+        "file": "ledger/window_slice.py",
+        "line": 2,
+        "issue": "Off-by-one slice drops the final requested entry",
+        "tags": [
+          "semantic_logic",
+          "off_by_one",
+          "requires_llm"
+        ]
+      },
+      {
+        "id": "t2-def-023",
+        "category": "correctness",
+        "file": "ledger/balance_transfer.py",
+        "line": 2,
+        "issue": "Missing check allows negative transfer amount to credit source balance",
+        "tags": [
+          "semantic_logic",
+          "input_validation",
+          "requires_llm"
+        ]
+      },
+      {
+        "id": "t2-def-024",
+        "category": "correctness",
+        "file": "telemetry/rate_math.py",
+        "line": 2,
+        "issue": "Unguarded division by zero when total is 0",
+        "tags": [
+          "semantic_logic",
+          "requires_llm"
+        ]
+      },
+      {
+        "id": "t2-def-025",
+        "category": "correctness",
+        "file": "invoicing/rounding.py",
+        "line": 2,
+        "issue": "Exact floating-point equality check for monetary total",
+        "tags": [
+          "semantic_logic",
+          "requires_llm"
+        ]
+      },
+      {
+        "id": "t2-def-028",
+        "category": "correctness",
+        "file": "scheduling/tz_window.py",
+        "line": 3,
+        "issue": "Naive local datetime mixes time zones with UTC timestamps",
+        "tags": [
+          "semantic_logic",
+          "requires_llm"
+        ]
+      },
+      {
+        "id": "t2-def-034",
+        "category": "performance",
+        "file": "reporting/csv_joiner.py",
+        "line": 4,
+        "issue": "Quadratic string concatenation inside loop",
+        "tags": [
+          "semantic_perf",
+          "requires_llm"
+        ]
+      },
+      {
+        "id": "t2-def-035",
+        "category": "performance",
+        "file": "telemetry/dedup_events.py",
+        "line": 2,
+        "issue": "O(n*m) linear membership test against list",
+        "tags": [
+          "semantic_perf",
+          "requires_llm"
+        ]
+      },
+      {
+        "id": "t2-def-037",
+        "category": "performance",
+        "file": "catalog/regex_filter.py",
+        "line": 5,
+        "issue": "Regex compiled repeatedly inside loop",
+        "tags": [
+          "semantic_perf",
+          "requires_llm"
+        ]
+      },
+      {
+        "id": "t2-def-039",
+        "category": "performance",
+        "file": "reporting/summary_cache.py",
+        "line": 2,
+        "issue": "Invariant sum(items) recomputed inside comprehension",
+        "tags": [
+          "semantic_perf",
+          "requires_llm"
+        ]
+      },
+      {
+        "id": "t2-def-051",
+        "category": "maintainability",
+        "file": "notifications/retry_policy.py",
+        "line": 2,
+        "issue": "Unexplained magic number in retry policy",
+        "tags": [
+          "magic_number",
+          "requires_llm"
+        ]
+      }
+    ],
+    "task2_noise_filter_dropped_fp_or_dup": 0,
+    "frozen_v1_fn_count": 5,
+    "frozen_v1_fp_count": 0
+  },
+  "human_evaluation_sheet": {
+    "csv_path": "codesarthi/evaluation/benchmarks/task7_full_eval/human_eval_50_comments.csv",
+    "json_path": "codesarthi/evaluation/benchmarks/task7_full_eval/human_eval_50_comments.json",
+    "instructions_path": "codesarthi/evaluation/benchmarks/task7_full_eval/HUMAN_EVAL_INSTRUCTIONS.md",
+    "comment_count": 50,
+    "ratings_status": "awaiting_independent_human_review",
+    "ratings_fabricated": false,
+    "source_breakdown": {
+      "frozen_v1_14": 4,
+      "adversarial_18": 9,
+      "task2_100": 27,
+      "public_repo": 10
+    }
+  },
+  "charts": [
+    "codesarthi/evaluation/benchmarks/task7_full_eval/charts/benchmark_f1_comparison.svg",
+    "codesarthi/evaluation/benchmarks/task7_full_eval/charts/ablation_study.svg",
+    "codesarthi/evaluation/benchmarks/task7_full_eval/charts/task2_category_recall.svg"
+  ]
+}

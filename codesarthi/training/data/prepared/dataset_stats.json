@@ -1,0 +1,102 @@
+{
+  "total_raw_candidates": 78,
+  "external_skipped_during_ingest": 0,
+  "total_examples": 78,
+  "duplicate_count": 0,
+  "invalid_examples_count": 0,
+  "invalid_breakdown": {},
+  "examples_per_category": {
+    "bug_detection": 8,
+    "code_quality": 7,
+    "corrected_code_suggestion": 8,
+    "error_handling": 7,
+    "evidence_backed_review": 8,
+    "false_positive_rejection": 9,
+    "input_validation": 7,
+    "logic_error": 8,
+    "performance_issue": 7,
+    "security_vulnerability": 9
+  },
+  "missing_required_categories": [],
+  "positive_examples": 51,
+  "negative_examples": 27,
+  "sources_used": {
+    "codesarthi_curated_seed": 78
+  },
+  "source_licenses": {
+    "codesarthi_curated_seed": {
+      "name": "CodeSarthi Curated Seed Bank (Original Synthetic Examples)",
+      "url": "local:codesarthi/training/dataset_seed_bank.py",
+      "license": "CC0-1.0 (project-authored teaching examples)",
+      "is_real_world": false,
+      "attribution": "Authored directly for CodeSarthi schema and false-positive alignment; NOT real-world CVE disclosures."
+    }
+  },
+  "token_length_mode": "estimated_chars_div_3.8",
+  "avg_token_length": 279.1,
+  "min_token_length": 186,
+  "p95_token_length": 335,
+  "max_token_length": 359,
+  "seed": 42,
+  "splits": {
+    "train": {
+      "total": 49,
+      "positive": 33,
+      "negative": 16,
+      "by_category": {
+        "bug_detection": 5,
+        "code_quality": 4,
+        "corrected_code_suggestion": 5,
+        "error_handling": 4,
+        "evidence_backed_review": 5,
+        "false_positive_rejection": 7,
+        "input_validation": 4,
+        "logic_error": 5,
+        "performance_issue": 4,
+        "security_vulnerability": 6
+      }
+    },
+    "validation": {
+      "total": 15,
+      "positive": 9,
+      "negative": 6,
+      "by_category": {
+        "bug_detection": 2,
+        "code_quality": 1,
+        "corrected_code_suggestion": 2,
+        "error_handling": 1,
+        "evidence_backed_review": 2,
+        "false_positive_rejection": 1,
+        "input_validation": 1,
+        "logic_error": 2,
+        "performance_issue": 1,
+        "security_vulnerability": 2
+      }
+    },
+    "test": {
+      "total": 14,
+      "positive": 9,
+      "negative": 5,
+      "by_category": {
+        "bug_detection": 1,
+        "code_quality": 2,
+        "corrected_code_suggestion": 1,
+        "error_handling": 2,
+        "evidence_backed_review": 1,
+        "false_positive_rejection": 1,
+        "input_validation": 2,
+        "logic_error": 1,
+        "performance_issue": 2,
+        "security_vulnerability": 1
+      }
+    }
+  },
+  "leakage_checks": {
+    "train_vs_validation_prompt_overlap": 0,
+    "train_vs_test_prompt_overlap": 0,
+    "validation_vs_test_prompt_overlap": 0,
+    "train_vs_validation_diff_overlap": 0,
+    "train_vs_test_diff_overlap": 0,
+    "validation_vs_test_diff_overlap": 0
+  }
+}

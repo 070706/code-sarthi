@@ -1,0 +1,108 @@
+# CodeSarthi Configuration
+# Set llm.dry_run: true to exercise Tree-sitter parsing, local FAISS CPU retrieval,
+# NetworkX call graph, LangGraph flow, noise filtering, and FastAPI webhook without a 24 GB GPU.
+
+project:
+  name: codesarthi
+  version: "1.0.0"
+  repo_path: "."
+  default_branch: "main"
+  ignored_folders:
+    - ".git"
+    - ".venv"
+    - "venv"
+    - "__pycache__"
+    - "node_modules"
+    - "dist"
+    - "build"
+    - "migrations"
+    - ".pytest_cache"
+    - ".mypy_cache"
+  ignored_extensions:
+    - ".pyc"
+    - ".pyo"
+    - ".lock"
+    - ".min.js"
+    - ".svg"
+    - ".png"
+    - ".jpg"
+
+indexer:
+  language: "python"
+  state_file: ".codesarthi/index_state.json"
+  graph_file: ".codesarthi/call_graph.graphml"
+  faiss:
+    index_dir: ".codesarthi/faiss_indexes"
+    index_type: "IndexIDMap2(IndexFlatIP)"
+    embedding_model: "BAAI/bge-small-en-v1.5"
+    vector_size: 384
+    use_hash_fallback: true   # Deterministic offline embedding fallback if HF weights unavailable
+
+retrieval:
+  default_strategy: "combined"  # "combined" | "graph" | "similarity" | "diff"
+  max_tokens: 4096
+  hop_depth: 2
+  top_k_similar: 8
+  tokenizer_encoding: "cl100k_base"
+  diff_reserve_ratio: 0.40
+
+llm:
+  dry_run: true                 # Keep true when running ast_only with no GPU/adapter
+  backend: "ast_only"           # "ast_only" | "local_transformers" | "vllm" (optional)
+  base_model: "Qwen/Qwen2.5-Coder-7B-Instruct"
+  adapter_path: ""              # Set to local folder or private HF repo (e.g. username/codesarthi-qlora)
+  hf_token_env: "HF_TOKEN"      # Optional server-side env var for private Hugging Face repos
+  awq_model_path: "outputs/codesarthi-awq"
+  vllm_base_url: ""             # Optional future self-hosted vLLM endpoint only
+  gpu_mode: "16gb"              # "16gb" (Kaggle T4 x2 free tier) | "24gb"
+  max_new_tokens: 1024
+  temperature: 0.1
+  top_p: 0.9
+
+training:
+  dataset_cache: "data/cleaned_reviews.jsonl"
+  output_dir: "outputs/codesarthi-qlora"
+  num_epochs: 3
+  learning_rate: 2.0e-4
+  lora_r: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  max_seq_length_24gb: 4096
+  max_seq_length_16gb: 2048
+  seed: 42
+
+sandbox:
+  enabled: true
+  docker_image: "codesarthi-sandbox:latest"
+  dockerfile_path: "docker/Dockerfile.sandbox"
+  network_mode: "none"
+  mem_limit: "512m"
+  nano_cpus: 1000000000       # 1.0 vCPU
+  timeout_seconds: 60
+  max_repair_attempts: 2
+  pytest_cmd: ["pytest", "-q", "--maxfail=5", "--disable-warnings"]
+
+filtering:
+  min_confidence: 0.65
+  min_severity: "low"         # "low" | "medium" | "high"
+  issue_similarity_threshold: 0.72
+  require_evidence_match: true
+  max_comments_per_pr: 15
+
+evaluation:
+  benchmark_path: "data/benchmark_100.jsonl"
+  output_dir: "outputs/evaluation"
+  human_eval_sample_size: 50
+  seed: 42
+
+github:
+  webhook_secret_env: "GITHUB_WEBHOOK_SECRET"
+  token_env: "GITHUB_TOKEN"
+  api_base_url: "https://api.github.com"
+  comment_header: "CodeSarthi Automated Review"
+  dry_run_posting: true       # True logs PR payloads locally instead of calling GitHub API
+  db_path: ".codesarthi/reviews.jsonl"
+  host: "0.0.0.0"
+  port: 8000

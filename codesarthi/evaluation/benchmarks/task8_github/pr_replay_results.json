@@ -1,0 +1,115 @@
+{
+  "generated_at": "2026-12-30T11:25:43.500Z",
+  "execution_mode": "signed_webhook_replay",
+  "live_github_webhook_reachable": false,
+  "github_token_configured": false,
+  "note": "Realistic HMAC-SHA256 signed webhook replays executed against an isolated temporary store. No live GitHub comments were posted.",
+  "frozen_v1_test_sha256": "368ab227726ca5aeb4bd0850819950e0526fc6c7cc4c30d7a644eee827a2339a",
+  "pull_requests": [
+    {
+      "repository": "acme-unseen/billing-api",
+      "pr_number": 101,
+      "action": "opened",
+      "event_source": "signed_webhook_replay",
+      "files_reviewed": [
+        "src/billing/invoices.py",
+        "src/billing/helpers.py"
+      ],
+      "ignored_files": [
+        "node_modules/vendor-lib/index.js",
+        ".env.production"
+      ],
+      "reparsed_files": [
+        "src/billing/invoices.py"
+      ],
+      "reused_files": [
+        "src/billing/helpers.py"
+      ],
+      "findings_count": 1,
+      "findings": [
+        {
+          "file": "src/billing/invoices.py",
+          "line": 3,
+          "severity": "critical",
+          "issue": "SQL injection via unparameterized query construction",
+          "evidence": "cursor.execute(f\"SELECT id, total FROM invoices WHERE email = '{email}'\")"
+        }
+      ],
+      "false_positives": 0,
+      "dropped_noise_count": 0,
+      "duplicate_comments_skipped": 0,
+      "duration_ms": 233,
+      "publication_status": "dry_run_no_token",
+      "patch_approval_required": true
+    },
+    {
+      "repository": "acme-unseen/web-portal",
+      "pr_number": 202,
+      "action": "synchronize",
+      "event_source": "signed_webhook_replay",
+      "files_reviewed": [
+        "src/components/CommentCard.tsx",
+        "src/components/SafeBadge.tsx",
+        "src/utils/format.ts"
+      ],
+      "ignored_files": [],
+      "reparsed_files": [
+        "src/components/CommentCard.tsx"
+      ],
+      "reused_files": [
+        "src/components/SafeBadge.tsx",
+        "src/utils/format.ts"
+      ],
+      "findings_count": 1,
+      "findings": [
+        {
+          "file": "src/components/CommentCard.tsx",
+          "line": 2,
+          "severity": "high",
+          "issue": "Potential XSS via raw HTML injection sink",
+          "evidence": "return <div dangerouslySetInnerHTML={{ __html: html }} />;"
+        }
+      ],
+      "false_positives": 0,
+      "dropped_noise_count": 1,
+      "duplicate_comments_skipped": 0,
+      "duration_ms": 2225,
+      "publication_status": "dry_run_no_token",
+      "patch_approval_required": true
+    },
+    {
+      "repository": "acme-unseen/ingest-worker",
+      "pr_number": 303,
+      "action": "reopened",
+      "event_source": "signed_webhook_replay",
+      "files_reviewed": [
+        "src/worker/jobs.py",
+        "src/worker/etag.py"
+      ],
+      "ignored_files": [],
+      "reparsed_files": [
+        "src/worker/jobs.py"
+      ],
+      "reused_files": [
+        "src/worker/etag.py"
+      ],
+      "findings_count": 1,
+      "findings": [
+        {
+          "file": "src/worker/jobs.py",
+          "line": 5,
+          "severity": "medium",
+          "issue": "Bare except clause suppresses system exits",
+          "evidence": "except:"
+        }
+      ],
+      "false_positives": 0,
+      "dropped_noise_count": 0,
+      "duplicate_delivery_rejected": true,
+      "duplicate_comments_skipped_on_repeat": 1,
+      "duration_ms": 217,
+      "publication_status": "dry_run_no_token",
+      "patch_approval_required": true
+    }
+  ]
+}

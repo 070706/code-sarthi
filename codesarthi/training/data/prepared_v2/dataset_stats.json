@@ -1,0 +1,167 @@
+{
+  "version": "v2_targeted",
+  "frozen_test_sha256": "368ab227726ca5aeb4bd0850819950e0526fc6c7cc4c30d7a644eee827a2339a",
+  "original_split_boundaries_preserved": true,
+  "v1_counts": {
+    "train": 49,
+    "validation": 15,
+    "test_frozen": 14
+  },
+  "new_v2_examples": {
+    "total_added": 36,
+    "positive": 15,
+    "negative": 21,
+    "duplicates_removed": 0,
+    "invalid_examples": 0,
+    "invalid_breakdown": {},
+    "test_leak_blocked": 0,
+    "added_to_train": 28,
+    "added_to_validation": 8,
+    "added_to_test": 0,
+    "by_weakness_and_label": {
+      "constant_reuse": {
+        "negative": 4,
+        "positive": 1
+      },
+      "exception_narrow_vs_broad": {
+        "negative": 4,
+        "positive": 3
+      },
+      "n_plus_one_query": {
+        "negative": 2,
+        "positive": 5
+      },
+      "normal_return": {
+        "negative": 4,
+        "positive": 1
+      },
+      "sha256_etag_vs_password": {
+        "negative": 3,
+        "positive": 2
+      },
+      "sql_vs_normalization": {
+        "negative": 4,
+        "positive": 3
+      }
+    },
+    "new_train_by_weakness": {
+      "constant_reuse": {
+        "negative": 3,
+        "positive": 1
+      },
+      "exception_narrow_vs_broad": {
+        "negative": 3,
+        "positive": 2
+      },
+      "n_plus_one_query": {
+        "negative": 2,
+        "positive": 4
+      },
+      "normal_return": {
+        "negative": 3,
+        "positive": 1
+      },
+      "sha256_etag_vs_password": {
+        "negative": 2,
+        "positive": 2
+      },
+      "sql_vs_normalization": {
+        "negative": 3,
+        "positive": 2
+      }
+    },
+    "new_validation_by_weakness": {
+      "constant_reuse": {
+        "negative": 1
+      },
+      "exception_narrow_vs_broad": {
+        "negative": 1,
+        "positive": 1
+      },
+      "n_plus_one_query": {
+        "positive": 1
+      },
+      "normal_return": {
+        "negative": 1
+      },
+      "sha256_etag_vs_password": {
+        "negative": 1
+      },
+      "sql_vs_normalization": {
+        "negative": 1,
+        "positive": 1
+      }
+    },
+    "is_synthetic": true,
+    "license": "CC0-1.0 (project-authored synthetic teaching examples)"
+  },
+  "total_examples_v2": 114,
+  "positive_examples_v2": 66,
+  "negative_examples_v2": 48,
+  "token_length_mode": "estimated_chars_div_3.8",
+  "avg_token_length": 279.1,
+  "min_token_length": 186,
+  "p95_token_length": 359,
+  "max_token_length": 432,
+  "splits": {
+    "train": {
+      "total": 77,
+      "positive": 45,
+      "negative": 32,
+      "by_category": {
+        "bug_detection": 5,
+        "code_quality": 6,
+        "corrected_code_suggestion": 5,
+        "error_handling": 6,
+        "evidence_backed_review": 5,
+        "false_positive_rejection": 23,
+        "input_validation": 4,
+        "logic_error": 5,
+        "performance_issue": 8,
+        "security_vulnerability": 10
+      }
+    },
+    "validation": {
+      "total": 23,
+      "positive": 12,
+      "negative": 11,
+      "by_category": {
+        "bug_detection": 2,
+        "code_quality": 1,
+        "corrected_code_suggestion": 2,
+        "error_handling": 2,
+        "evidence_backed_review": 2,
+        "false_positive_rejection": 6,
+        "input_validation": 1,
+        "logic_error": 2,
+        "performance_issue": 2,
+        "security_vulnerability": 3
+      }
+    },
+    "test_frozen": {
+      "total": 14,
+      "positive": 9,
+      "negative": 5,
+      "by_category": {
+        "bug_detection": 1,
+        "code_quality": 2,
+        "corrected_code_suggestion": 1,
+        "error_handling": 2,
+        "evidence_backed_review": 1,
+        "false_positive_rejection": 1,
+        "input_validation": 2,
+        "logic_error": 1,
+        "performance_issue": 2,
+        "security_vulnerability": 1
+      }
+    }
+  },
+  "leakage_checks": {
+    "train_vs_validation_prompt_overlap": 0,
+    "train_vs_test_prompt_overlap": 0,
+    "validation_vs_test_prompt_overlap": 0,
+    "train_vs_validation_diff_overlap": 0,
+    "train_vs_test_diff_overlap": 0,
+    "validation_vs_test_diff_overlap": 0
+  }
+}

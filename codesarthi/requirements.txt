@@ -1,0 +1,50 @@
+# CodeSarthi: Repository-Aware Code Review LLM
+# Python 3.11+ required
+
+# Core & Configuration
+pydantic>=2.7.0
+pydantic-settings>=2.2.1
+pyyaml>=6.0.1
+python-dotenv>=1.0.1
+httpx>=0.27.0
+loguru>=0.7.2
+
+# Parsing, Call Graph & Vector Indexing (Task 1)
+tree-sitter>=0.21.3
+tree-sitter-python>=0.21.0
+networkx>=3.3
+faiss-cpu>=1.8.0
+sentence-transformers>=3.0.0
+tiktoken>=0.7.0
+
+# LLM Inference, Quantization & Fine-Tuning (Task 4)
+torch>=2.3.0
+transformers>=4.43.0
+accelerate>=0.32.0
+bitsandbytes>=0.43.1
+peft>=0.11.1
+trl>=0.9.6
+datasets>=2.20.0
+# Optional high-throughput AWQ server (Linux + CUDA recommended)
+# vllm>=0.5.3
+
+# Static Analyzer Baselines (Task 2)
+ruff>=0.5.5
+bandit>=1.7.9
+
+# Orchestration & Sandbox (Tasks 5-6)
+langgraph>=0.1.19
+langchain-core>=0.2.23
+docker>=7.1.0
+unidiff>=0.7.5
+
+# API, Webhook & HTML Dashboard (Task 8)
+fastapi>=0.111.1
+uvicorn[standard]>=0.30.3
+jinja2>=3.1.4
+
+# Evaluation & Testing (Task 7)
+numpy>=1.26.4
+scikit-learn>=1.5.1
+pytest>=8.3.1
+pytest-asyncio>=0.23.8

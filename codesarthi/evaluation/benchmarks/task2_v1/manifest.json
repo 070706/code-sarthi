@@ -1,0 +1,134 @@
+{
+  "version": "task2-bench-v1.0.0",
+  "description": "CodeSarthi Task 2 versioned review benchmark (60 realistic defective + 40 realistic clean code changes).",
+  "files": {
+    "benchmark_jsonl": "benchmark_100.jsonl",
+    "sha256": "8476809632a1b6bf86b1df77b3256f4c52f3babaa5309ca9fdb967b9649432f4",
+    "licenses_doc": "LICENSES.md"
+  },
+  "frozen_v1_test_preserved": {
+    "path": "codesarthi/training/data/prepared/test.jsonl",
+    "sha256": "368ab227726ca5aeb4bd0850819950e0526fc6c7cc4c30d7a644eee827a2339a",
+    "unchanged": true
+  },
+  "counts": {
+    "total": 100,
+    "defective": 60,
+    "clean": 40,
+    "multi_file": 5,
+    "cross_file_defects": 3,
+    "synthetic": 90,
+    "public_advisory_minimal": 10
+  },
+  "by_category": {
+    "security": {
+      "defective": 14,
+      "clean": 8,
+      "total": 22
+    },
+    "correctness": {
+      "defective": 14,
+      "clean": 8,
+      "total": 22
+    },
+    "performance": {
+      "defective": 11,
+      "clean": 8,
+      "total": 19
+    },
+    "reliability": {
+      "defective": 11,
+      "clean": 8,
+      "total": 19
+    },
+    "maintainability": {
+      "defective": 10,
+      "clean": 8,
+      "total": 18
+    }
+  },
+  "by_language": {
+    "c": 2,
+    "go": 2,
+    "java": 1,
+    "javascript": 3,
+    "python": 85,
+    "typescript": 7
+  },
+  "by_origin": {
+    "public_advisory_minimal": 10,
+    "synthetic": 90
+  },
+  "defects_by_severity": {
+    "critical": 12,
+    "high": 20,
+    "low": 6,
+    "medium": 22
+  },
+  "schema": {
+    "required_top_level_fields": [
+      "id",
+      "version",
+      "language",
+      "category",
+      "is_defective",
+      "is_synthetic",
+      "origin_type",
+      "source_id",
+      "license",
+      "source_url",
+      "reference_id",
+      "is_multi_file",
+      "cross_file_defect",
+      "file",
+      "target_line",
+      "diff",
+      "files",
+      "expected_findings"
+    ],
+    "required_ground_truth_fields": [
+      "file",
+      "line",
+      "category",
+      "issue",
+      "severity",
+      "reason",
+      "evidence"
+    ],
+    "clean_expected_findings": []
+  },
+  "sources": {
+    "codesarthi_task2_synthetic": {
+      "name": "CodeSarthi Task 2 Authored Examples",
+      "origin_type": "synthetic",
+      "is_synthetic": true,
+      "license": "CC0-1.0",
+      "url": "local:codesarthi/evaluation/build_task2_benchmark.py",
+      "attribution": "Original project-authored realistic pull-request changes created solely for evaluation (zero overlap with V1/V2 training splits)."
+    },
+    "pyyaml_cve_advisory": {
+      "name": "PyYAML Unsafe Deserialization Advisories (Minimal Reconstruction)",
+      "origin_type": "public_advisory_minimal",
+      "is_synthetic": false,
+      "license": "MIT",
+      "url": "https://github.com/yaml/pyyaml/commit/7b68405c81db889f83c32846462b238ccae5be80",
+      "attribution": "Minimal reproducible snippets reflecting PyYAML CVE-2017-18342 (yaml.load default) and CVE-2020-14343 (FullLoader pre-5.4)."
+    },
+    "bandit_official_rules": {
+      "name": "PyCQA Bandit Security Rule Reference Patterns",
+      "origin_type": "public_advisory_minimal",
+      "is_synthetic": false,
+      "license": "Apache-2.0",
+      "url": "https://bandit.readthedocs.io/en/latest/plugins/index.html",
+      "attribution": "Minimal code snippets reflecting documented Bandit rules B301, B307, B506, B605, and B105."
+    },
+    "mitre_cwe_examples": {
+      "name": "MITRE CWE Official Python Weakness Reference Patterns",
+      "origin_type": "public_advisory_minimal",
+      "is_synthetic": false,
+      "license": "MITRE CWE Usage Terms (Attribution Required)",
+      "url": "https://cwe.mitre.org/",
+      "attribution": "Minimal reproducible snippets illustrating MITRE CWE-22, CWE-78, CWE-89, CWE-502, and CWE-798."
+    }
+  }
+}

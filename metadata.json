@@ -1,0 +1,6 @@
+{
+  "name": "CodeSarthi Workbench",
+  "description": "Repository-aware code review LLM codebase generator, interactive LangGraph pipeline simulator, and evaluation console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

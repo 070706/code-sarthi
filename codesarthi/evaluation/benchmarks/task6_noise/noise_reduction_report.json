@@ -1,0 +1,731 @@
+{
+  "task": "CodeSarthi Task 6 \u2014 Noise Reduction",
+  "frozen_test_sha256_verified": "368ab227726ca5aeb4bd0850819950e0526fc6c7cc4c30d7a644eee827a2339a",
+  "frozen_test_used_for_tuning": false,
+  "original_v3_engine_modified": false,
+  "calibration": {
+    "calibration_split": "codesarthi/training/data/prepared/validation.jsonl",
+    "calibration_examples": 15,
+    "calibration_candidates": 33,
+    "grid_combinations_evaluated": 54,
+    "selected_config": {
+      "min_confidence_low": 0.65,
+      "min_confidence_medium": 0.58,
+      "min_confidence_high": 0.5,
+      "high_severity_verified_floor": 0.45,
+      "issue_similarity_threshold": 0.65,
+      "evidence_line_window": 2,
+      "enable_semantic_guards": true,
+      "preserve_verified_high_severity": true
+    },
+    "before_unfiltered": {
+      "tp": 9,
+      "tn": 10,
+      "fp": 14,
+      "fn": 0,
+      "precision": 0.3913,
+      "recall": 1.0,
+      "f1": 0.5625,
+      "false_alarm_rate": 0.5833,
+      "high_severity_recall": 1.0,
+      "high_severity_kept": 5,
+      "high_severity_total": 5,
+      "total_candidates": 33,
+      "drop_summary": {
+        "duplicate_finding": 10
+      },
+      "stage_summary": {
+        "deduplication": 10
+      },
+      "fp_details": [
+        {
+          "id": "val-low-3",
+          "issue": "Minor style nitpick"
+        },
+        {
+          "id": "val-low-6",
+          "issue": "Minor style nitpick"
+        },
+        {
+          "id": "val-low-9",
+          "issue": "Minor style nitpick"
+        },
+        {
+          "id": "val-fp-10",
+          "issue": "Potential security vulnerability in clean code"
+        },
+        {
+          "id": "val-fp-11",
+          "issue": "Weak cryptography in token generator"
+        },
+        {
+          "id": "val-low-14",
+          "issue": "Minor style nitpick"
+        },
+        {
+          "id": "val-fp-15",
+          "issue": "Potential security vulnerability in clean code"
+        },
+        {
+          "id": "val-fp-16",
+          "issue": "Path traversal vulnerability on export path"
+        },
+        {
+          "id": "val-low-19",
+          "issue": "Minor style nitpick"
+        },
+        {
+          "id": "val-low-22",
+          "issue": "Minor style nitpick"
+        },
+        {
+          "id": "val-fp-23",
+          "issue": "Potential security vulnerability in clean code"
+        },
+        {
+          "id": "val-low-29",
+          "issue": "Minor style nitpick"
+        },
+        {
+          "id": "val-fp-30",
+          "issue": "Unsafe deserialization via eval()"
+        },
+        {
+          "id": "val-low-33",
+          "issue": "Minor style nitpick"
+        }
+      ],
+      "fn_details": []
+    },
+    "naive_high_threshold_085": {
+      "tp": 0,
+      "tn": 18,
+      "fp": 6,
+      "fn": 9,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_alarm_rate": 0.25,
+      "high_severity_recall": 0.0,
+      "high_severity_kept": 0,
+      "high_severity_total": 5,
+      "total_candidates": 33,
+      "drop_summary": {
+        "below_confidence_threshold": 27
+      },
+      "stage_summary": {
+        "confidence_gate": 27
+      },
+      "fp_details": [
+        {
+          "id": "val-fp-10",
+          "issue": "Potential security vulnerability in clean code"
+        },
+        {
+          "id": "val-fp-11",
+          "issue": "Weak cryptography in token generator"
+        },
+        {
+          "id": "val-fp-15",
+          "issue": "Potential security vulnerability in clean code"
+        },
+        {
+          "id": "val-fp-16",
+          "issue": "Path traversal vulnerability on export path"
+        },
+        {
+          "id": "val-fp-23",
+          "issue": "Potential security vulnerability in clean code"
+        },
+        {
+          "id": "val-fp-30",
+          "issue": "Unsafe deserialization via eval()"
+        }
+      ],
+      "fn_details": [
+        {
+          "id": "val-tp-1",
+          "issue": "Unchecked JSON decoding crashes on corrupt state file",
+          "drop_reason": "below_confidence_threshold"
+        },
+        {
+          "id": "val-tp-4",
+          "issue": "Regex recompiled on every log line inside loop",
+          "drop_reason": "below_confidence_threshold"
+        },
+        {
+          "id": "val-tp-7",
+          "issue": "assert used for authorization check is stripped under python -O",
+          "drop_reason": "below_confidence_threshold"
+        },
+        {
+          "id": "val-tp-12",
+          "issue": "Rollback skipped if unexpected exception escapes try block",
+          "drop_reason": "below_confidence_threshold"
+        },
+        {
+          "id": "val-tp-17",
+          "issue": "Path traversal allows reading files outside base directory",
+          "drop_reason": "below_confidence_threshold"
+        },
+        {
+          "id": "val-tp-20",
+          "issue": "Boolean operator precedence evaluates wrong access condition",
+          "drop_reason": "below_confidence_threshold"
+        },
+        {
+          "id": "val-tp-24",
+          "issue": "Mutable default list argument shared across calls",
+          "drop_reason": "below_confidence_threshold"
+        },
+        {
+          "id": "val-tp-27",
+          "issue": "Async coroutine invoked without await drops notification silently",
+          "drop_reason": "below_confidence_threshold"
+        },
+        {
+          "id": "val-tp-31",
+          "issue": "Overbroad `from datetime import *` pollutes module namespace",
+          "drop_reason": "below_confidence_threshold"
+        }
+      ]
+    },
+    "after_calibrated_task6": {
+      "tp": 9,
+      "tn": 23,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.9,
+      "recall": 1.0,
+      "f1": 0.9474,
+      "false_alarm_rate": 0.0417,
+      "high_severity_recall": 1.0,
+      "high_severity_kept": 5,
+      "high_severity_total": 5,
+      "total_candidates": 33,
+      "drop_summary": {
+        "duplicate_finding": 9,
+        "below_confidence_threshold": 9,
+        "unsupported_security_claim": 4,
+        "safe_parameterized_or_sanitized": 1
+      },
+      "stage_summary": {
+        "deduplication": 9,
+        "confidence_gate": 9,
+        "semantic_guard": 5
+      },
+      "fp_details": [
+        {
+          "id": "val-fp-11",
+          "issue": "Weak cryptography in token generator"
+        }
+      ],
+      "fn_details": []
+    }
+  },
+  "noise_stress_benchmark": {
+    "path": "codesarthi/evaluation/benchmarks/task6_noise/noise_stress_candidates.jsonl",
+    "total_candidates": 37,
+    "genuine_defects": 14,
+    "noisy_false_positives_and_duplicates": 23,
+    "before_unfiltered": {
+      "tp": 14,
+      "tn": 3,
+      "fp": 20,
+      "fn": 0,
+      "precision": 0.4118,
+      "recall": 1.0,
+      "f1": 0.5833,
+      "false_alarm_rate": 0.8696,
+      "high_severity_recall": 1.0,
+      "high_severity_kept": 10,
+      "high_severity_total": 10,
+      "total_candidates": 37,
+      "drop_summary": {
+        "duplicate_finding": 3
+      },
+      "stage_summary": {
+        "deduplication": 3
+      },
+      "fp_details": [
+        {
+          "id": "nr-fp-04",
+          "issue": "SQL injection via execute()"
+        },
+        {
+          "id": "nr-fp-05",
+          "issue": "Unsafe eval() execution"
+        },
+        {
+          "id": "nr-fp-06",
+          "issue": "Potential security issue"
+        },
+        {
+          "id": "nr-fp-07",
+          "issue": "SQL injection in input normalizer"
+        },
+        {
+          "id": "nr-fp-08",
+          "issue": "Command injection vulnerability"
+        },
+        {
+          "id": "nr-fp-09",
+          "issue": "Cross-site scripting (XSS) in heading"
+        },
+        {
+          "id": "nr-fp-10",
+          "issue": "Unsafe deserialization via eval()"
+        },
+        {
+          "id": "nr-fp-11",
+          "issue": "Security vulnerability could be exploited"
+        },
+        {
+          "id": "nr-fp-12",
+          "issue": "SQL injection in user lookup"
+        },
+        {
+          "id": "nr-fp-13",
+          "issue": "SQL injection via formatted query string"
+        },
+        {
+          "id": "nr-fp-14",
+          "issue": "XSS via dangerouslySetInnerHTML"
+        },
+        {
+          "id": "nr-fp-15",
+          "issue": "Path traversal via BASE_DIR join"
+        },
+        {
+          "id": "nr-fp-16",
+          "issue": "Overbroad exception handling catches all errors"
+        },
+        {
+          "id": "nr-fp-17",
+          "issue": "Swallowed broad exception hides failure"
+        },
+        {
+          "id": "nr-fp-18",
+          "issue": "Magic number literal should be extracted"
+        },
+        {
+          "id": "nr-fp-19",
+          "issue": "Unexplained magic number in retry check"
+        },
+        {
+          "id": "nr-fp-20",
+          "issue": "Normal return statement flagged unnecessarily"
+        },
+        {
+          "id": "nr-fp-21",
+          "issue": "Weak cryptography: SHA-256 hash used without salt"
+        },
+        {
+          "id": "nr-fp-22",
+          "issue": "Insecure fast hash SHA-256 used"
+        },
+        {
+          "id": "nr-fp-23",
+          "issue": "Consider renaming variable for readability"
+        }
+      ],
+      "fn_details": []
+    },
+    "naive_flat_085_threshold": {
+      "tp": 8,
+      "tn": 10,
+      "fp": 13,
+      "fn": 6,
+      "precision": 0.381,
+      "recall": 0.5714,
+      "f1": 0.4571,
+      "false_alarm_rate": 0.5652,
+      "high_severity_recall": 0.7,
+      "high_severity_kept": 7,
+      "high_severity_total": 10,
+      "total_candidates": 37,
+      "drop_summary": {
+        "below_confidence_threshold": 16
+      },
+      "stage_summary": {
+        "confidence_gate": 16
+      },
+      "fp_details": [
+        {
+          "id": "nr-fp-04",
+          "issue": "SQL injection via execute()"
+        },
+        {
+          "id": "nr-fp-05",
+          "issue": "Unsafe eval() execution"
+        },
+        {
+          "id": "nr-fp-06",
+          "issue": "Potential security issue"
+        },
+        {
+          "id": "nr-fp-07",
+          "issue": "SQL injection in input normalizer"
+        },
+        {
+          "id": "nr-fp-08",
+          "issue": "Command injection vulnerability"
+        },
+        {
+          "id": "nr-fp-10",
+          "issue": "Unsafe deserialization via eval()"
+        },
+        {
+          "id": "nr-fp-12",
+          "issue": "SQL injection in user lookup"
+        },
+        {
+          "id": "nr-fp-13",
+          "issue": "SQL injection via formatted query string"
+        },
+        {
+          "id": "nr-fp-14",
+          "issue": "XSS via dangerouslySetInnerHTML"
+        },
+        {
+          "id": "nr-fp-15",
+          "issue": "Path traversal via BASE_DIR join"
+        },
+        {
+          "id": "nr-fp-17",
+          "issue": "Swallowed broad exception hides failure"
+        },
+        {
+          "id": "nr-fp-21",
+          "issue": "Weak cryptography: SHA-256 hash used without salt"
+        },
+        {
+          "id": "nr-fp-22",
+          "issue": "Insecure fast hash SHA-256 used"
+        }
+      ],
+      "fn_details": [
+        {
+          "id": "nr-tp-01",
+          "issue": "SQL injection via f-string in execute()",
+          "drop_reason": "below_confidence_threshold"
+        },
+        {
+          "id": "nr-tp-03",
+          "issue": "OS command injection via os.system()",
+          "drop_reason": "below_confidence_threshold"
+        },
+        {
+          "id": "nr-tp-05",
+          "issue": "Unsafe yaml.load() enables deserialization attack",
+          "drop_reason": "below_confidence_threshold"
+        },
+        {
+          "id": "nr-tp-08",
+          "issue": "Broad except silently swallows exception",
+          "drop_reason": "below_confidence_threshold"
+        },
+        {
+          "id": "nr-tp-10",
+          "issue": "N+1 database query inside loop",
+          "drop_reason": "below_confidence_threshold"
+        },
+        {
+          "id": "nr-tp-11",
+          "issue": "Unexplained magic number literal 73.418 in threshold",
+          "drop_reason": "below_confidence_threshold"
+        }
+      ]
+    },
+    "after_task6_noise_reduction": {
+      "tp": 14,
+      "tn": 23,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_alarm_rate": 0.0,
+      "high_severity_recall": 1.0,
+      "high_severity_kept": 10,
+      "high_severity_total": 10,
+      "total_candidates": 37,
+      "drop_summary": {
+        "duplicate_finding": 3,
+        "evidence_line_mismatch": 2,
+        "missing_code_evidence": 1,
+        "safe_input_normalization": 1,
+        "unsupported_security_claim": 3,
+        "safe_parameterized_or_sanitized": 3,
+        "safe_parameterized_query": 2,
+        "safe_narrow_exception_handler": 1,
+        "safe_exception_reraise": 1,
+        "legitimate_named_constant": 1,
+        "legitimate_constant_reuse": 1,
+        "normal_return_false_positive": 1,
+        "safe_checksum_or_etag_hash": 2,
+        "below_confidence_threshold": 1
+      },
+      "stage_summary": {
+        "deduplication": 3,
+        "evidence_validation": 3,
+        "semantic_guard": 16,
+        "confidence_gate": 1
+      },
+      "fp_details": [],
+      "fn_details": []
+    }
+  },
+  "task2_benchmark_100": {
+    "v2_static_before": {
+      "tp": 11,
+      "tn": 36,
+      "fp": 4,
+      "fn": 49,
+      "precision": 0.7333,
+      "recall": 0.1833,
+      "f1": 0.2933,
+      "false_alarm_rate": 0.1,
+      "total_items": 100,
+      "findings_before_filter": 15,
+      "findings_after_filter": 15,
+      "drop_summary": {},
+      "fp_samples": [
+        {
+          "id": "t2-cln-010",
+          "issues": [
+            "Unchecked attribute access on Optional dict.get() result"
+          ]
+        },
+        {
+          "id": "t2-cln-017",
+          "issues": [
+            "Potential SQL injection via formatted query string"
+          ]
+        },
+        {
+          "id": "t2-cln-025",
+          "issues": [
+            "Unchecked attribute access on Optional dict.get() result"
+          ]
+        },
+        {
+          "id": "t2-cln-026",
+          "issues": [
+            "Unchecked attribute access on Optional dict.get() result"
+          ]
+        }
+      ],
+      "fn_count": 49
+    },
+    "v2_static_after_task6": {
+      "tp": 10,
+      "tn": 40,
+      "fp": 0,
+      "fn": 50,
+      "precision": 1.0,
+      "recall": 0.1667,
+      "f1": 0.2857,
+      "false_alarm_rate": 0.0,
+      "total_items": 100,
+      "findings_before_filter": 15,
+      "findings_after_filter": 10,
+      "drop_summary": {
+        "safe_http_get_not_dict": 3,
+        "safe_dict_get_default": 1,
+        "safe_parameterized_query": 1
+      },
+      "fp_samples": [],
+      "fn_count": 50
+    },
+    "v2_graph_before": {
+      "tp": 14,
+      "tn": 35,
+      "fp": 5,
+      "fn": 46,
+      "precision": 0.7368,
+      "recall": 0.2333,
+      "f1": 0.3544,
+      "false_alarm_rate": 0.125,
+      "total_items": 100,
+      "findings_before_filter": 19,
+      "findings_after_filter": 19,
+      "drop_summary": {},
+      "fp_samples": [
+        {
+          "id": "t2-cln-010",
+          "issues": [
+            "Unchecked attribute access on Optional dict.get() result"
+          ]
+        },
+        {
+          "id": "t2-cln-013",
+          "issues": [
+            "Cross-file call missing required argument(s) for transform()"
+          ]
+        },
+        {
+          "id": "t2-cln-017",
+          "issues": [
+            "Potential SQL injection via formatted query string"
+          ]
+        },
+        {
+          "id": "t2-cln-025",
+          "issues": [
+            "Unchecked attribute access on Optional dict.get() result"
+          ]
+        },
+        {
+          "id": "t2-cln-026",
+          "issues": [
+            "Unchecked attribute access on Optional dict.get() result"
+          ]
+        }
+      ],
+      "fn_count": 46
+    },
+    "v2_graph_after_task6": {
+      "tp": 13,
+      "tn": 39,
+      "fp": 1,
+      "fn": 47,
+      "precision": 0.9286,
+      "recall": 0.2167,
+      "f1": 0.3514,
+      "false_alarm_rate": 0.025,
+      "total_items": 100,
+      "findings_before_filter": 19,
+      "findings_after_filter": 14,
+      "drop_summary": {
+        "safe_http_get_not_dict": 3,
+        "safe_dict_get_default": 1,
+        "safe_parameterized_query": 1
+      },
+      "fp_samples": [
+        {
+          "id": "t2-cln-013",
+          "issues": [
+            "Cross-file call missing required argument(s) for transform()"
+          ]
+        }
+      ],
+      "fn_count": 47
+    },
+    "v3_raw_before_validation": {
+      "tp": 43,
+      "tn": 40,
+      "fp": 0,
+      "fn": 17,
+      "precision": 1.0,
+      "recall": 0.7167,
+      "f1": 0.835,
+      "false_alarm_rate": 0.0,
+      "total_items": 100,
+      "findings_before_filter": 44,
+      "findings_after_filter": 44,
+      "drop_summary": {},
+      "fp_samples": [],
+      "fn_count": 17
+    },
+    "v3_raw_after_task6": {
+      "tp": 43,
+      "tn": 40,
+      "fp": 0,
+      "fn": 17,
+      "precision": 1.0,
+      "recall": 0.7167,
+      "f1": 0.835,
+      "false_alarm_rate": 0.0,
+      "total_items": 100,
+      "findings_before_filter": 44,
+      "findings_after_filter": 44,
+      "drop_summary": {},
+      "fp_samples": [],
+      "fn_count": 17
+    },
+    "v3_default_before_task6": {
+      "tp": 43,
+      "tn": 40,
+      "fp": 0,
+      "fn": 17,
+      "precision": 1.0,
+      "recall": 0.7167,
+      "f1": 0.835,
+      "false_alarm_rate": 0.0,
+      "total_items": 100,
+      "findings_before_filter": 44,
+      "findings_after_filter": 44,
+      "drop_summary": {},
+      "fp_samples": [],
+      "fn_count": 17
+    },
+    "v3_default_after_task6": {
+      "tp": 43,
+      "tn": 40,
+      "fp": 0,
+      "fn": 17,
+      "precision": 1.0,
+      "recall": 0.7167,
+      "f1": 0.835,
+      "false_alarm_rate": 0.0,
+      "total_items": 100,
+      "findings_before_filter": 44,
+      "findings_after_filter": 44,
+      "drop_summary": {},
+      "fp_samples": [],
+      "fn_count": 17
+    },
+    "preserved_baseline_summary": [
+      {
+        "system": "V2 Static (diff-only)",
+        "precision": 0.7333,
+        "recall": 0.1833,
+        "f1": 0.2933,
+        "false_alarm_rate": 0.1
+      },
+      {
+        "system": "V2 Engine (graph-aware)",
+        "precision": 0.7368,
+        "recall": 0.2333,
+        "f1": 0.3544,
+        "false_alarm_rate": 0.125
+      },
+      {
+        "system": "V3 Engine (multi-layer + validator)",
+        "precision": 1.0,
+        "recall": 0.7167,
+        "f1": 0.835,
+        "false_alarm_rate": 0.0
+      }
+    ]
+  },
+  "frozen_v1_test_14_eval_only": {
+    "split": "codesarthi/training/data/prepared/test.jsonl (FROZEN \u2014 evaluation only, never tuned)",
+    "item_count": 14,
+    "v3_raw_findings_emitted": 4,
+    "v3_before_task6": {
+      "tp": 4,
+      "tn": 5,
+      "fp": 0,
+      "fn": 5,
+      "precision": 1.0,
+      "recall": 0.4444,
+      "f1": 0.6154,
+      "false_alarm_rate": 0.0,
+      "findings_emitted": 4
+    },
+    "v3_after_task6": {
+      "tp": 4,
+      "tn": 5,
+      "fp": 0,
+      "fn": 5,
+      "precision": 1.0,
+      "recall": 0.4444,
+      "f1": 0.6154,
+      "false_alarm_rate": 0.0,
+      "findings_emitted": 4,
+      "drop_summary": {}
+    }
+  }
+}

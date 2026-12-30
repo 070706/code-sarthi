@@ -1,0 +1,34 @@
+# Optional free-tier Render Web Service blueprint for the CodeSarthi FastAPI backend.
+# Verified Free Tier limits (as of 2025/2026):
+#   - 0.1 CPU, 512 MB RAM, 750 free instance hours/month per workspace
+#   - Spins down after 15 min inactivity (~1 min cold start on wake)
+#   - Ephemeral filesystem (use Supabase Postgres for persistent records; rebuild/store FAISS locally or in persistent dev volume)
+#   - Outbound bandwidth: 5 GB/month
+
+services:
+  - type: web
+    name: codesarthi-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: MODEL_PROVIDER
+        value: ast_only
+      - key: HF_BASE_MODEL
+        value: Qwen/Qwen2.5-Coder-7B-Instruct
+      - key: FAISS_INDEX_DIR
+        value: /tmp/codesarthi_faiss
+      - key: DATABASE_URL
+        sync: false   # Optional: Supabase Free Tier connection string
+      - key: REDIS_URL
+        sync: false   # Optional: Upstash Free Tier rediss:// URL
+      - key: HF_TOKEN
+        sync: false   # Optional: Private Hugging Face repo token
+      - key: GITHUB_TOKEN
+        sync: false   # Optional: GitHub personal access token
+      - key: GITHUB_WEBHOOK_SECRET
+        sync: false   # Optional: GitHub HMAC webhook secret
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false   # Set to your Cloudflare Pages / Vercel frontend URL

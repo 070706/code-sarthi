@@ -1,0 +1,793 @@
+{
+  "benchmark_version": "task2-bench-v1.0.0",
+  "benchmark_path": "codesarthi/evaluation/benchmarks/task2_v1/benchmark_100.jsonl",
+  "item_count": 100,
+  "defective_count": 60,
+  "clean_count": 40,
+  "runtime_environment": {
+    "model_provider": "ast_only",
+    "ruff_available": false,
+    "bandit_available": false,
+    "docker_available": false,
+    "pytest_available": false,
+    "llm_baseline_executed": false
+  },
+  "executed_baselines": [
+    {
+      "system": "V2 Static (diff-only)",
+      "status": "executed",
+      "total_items": 100,
+      "tp": 11,
+      "tn": 36,
+      "fp": 4,
+      "fn": 49,
+      "precision": 0.7333,
+      "recall": 0.1833,
+      "f1": 0.2933,
+      "false_alarm_rate": 0.1,
+      "localization_accuracy": 1.0,
+      "schema_compliance": 1.0,
+      "total_findings_emitted": 15,
+      "avg_latency_ms": 0.35,
+      "avg_tokens": 219.7,
+      "by_category": {
+        "security": {
+          "tp": 5,
+          "tn": 8,
+          "fp": 0,
+          "fn": 9,
+          "precision": 1.0,
+          "recall": 0.3571,
+          "f1": 0.5263,
+          "false_alarm_rate": 0.0
+        },
+        "correctness": {
+          "tp": 3,
+          "tn": 7,
+          "fp": 1,
+          "fn": 11,
+          "precision": 0.75,
+          "recall": 0.2143,
+          "f1": 0.3334,
+          "false_alarm_rate": 0.125
+        },
+        "performance": {
+          "tp": 0,
+          "tn": 7,
+          "fp": 1,
+          "fn": 11,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_alarm_rate": 0.125
+        },
+        "reliability": {
+          "tp": 3,
+          "tn": 6,
+          "fp": 2,
+          "fn": 8,
+          "precision": 0.6,
+          "recall": 0.2727,
+          "f1": 0.375,
+          "false_alarm_rate": 0.25
+        },
+        "maintainability": {
+          "tp": 0,
+          "tn": 8,
+          "fp": 0,
+          "fn": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_alarm_rate": 0.0
+        }
+      },
+      "by_origin": {
+        "public_advisory_minimal": {
+          "tp": 5,
+          "tn": 0,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "false_alarm_rate": 0.0
+        },
+        "synthetic": {
+          "tp": 6,
+          "tn": 36,
+          "fp": 4,
+          "fn": 44,
+          "precision": 0.6,
+          "recall": 0.12,
+          "f1": 0.2,
+          "false_alarm_rate": 0.1
+        }
+      },
+      "by_slice": {
+        "multi_file": {
+          "tp": 0,
+          "tn": 2,
+          "fp": 0,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_alarm_rate": 0.0
+        },
+        "cross_file_defect": {
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_alarm_rate": 0.0
+        }
+      },
+      "fn_count": 49,
+      "fp_count": 4,
+      "fn_samples": [
+        {
+          "id": "t2-def-002",
+          "category": "security",
+          "file": "warehouse/inventory_sql.py",
+          "line": 3,
+          "issue": "SQL injection via string concatenation in execute()",
+          "tags": [
+            "sqli",
+            "tainted_var"
+          ]
+        },
+        {
+          "id": "t2-def-003",
+          "category": "security",
+          "file": "ops/network_probe.py",
+          "line": 3,
+          "issue": "OS command injection via os.system()",
+          "tags": [
+            "cmd_injection",
+            "bandit_B605"
+          ]
+        },
+        {
+          "id": "t2-def-006",
+          "category": "security",
+          "file": "ingestion/pipeline_yaml.py",
+          "line": 3,
+          "issue": "Unsafe yaml.FullLoader enables deserialization attack",
+          "tags": [
+            "deserialization"
+          ]
+        },
+        {
+          "id": "t2-def-008",
+          "category": "security",
+          "file": "identity/mfa_otp.py",
+          "line": 3,
+          "issue": "Predictable random module used for OTP generation",
+          "tags": [
+            "insecure_randomness"
+          ]
+        },
+        {
+          "id": "t2-def-009",
+          "category": "security",
+          "file": "identity/credential_hash.py",
+          "line": 3,
+          "issue": "Unsalted fast SHA-256 used for password hashing",
+          "tags": [
+            "weak_crypto"
+          ]
+        },
+        {
+          "id": "t2-def-011",
+          "category": "security",
+          "file": "media/avatar_loader.py",
+          "line": 4,
+          "issue": "Potential path traversal on joined upload path",
+          "tags": [
+            "path_traversal"
+          ]
+        },
+        {
+          "id": "t2-def-012",
+          "category": "security",
+          "file": "frontend/CommentBody.tsx",
+          "line": 2,
+          "issue": "Cross-site scripting via dangerouslySetInnerHTML",
+          "tags": [
+            "xss",
+            "typescript"
+          ]
+        },
+        {
+          "id": "t2-def-013",
+          "category": "security",
+          "file": "jvm/AccountDao.java",
+          "line": 2,
+          "issue": "SQL injection via concatenated Java executeQuery()",
+          "tags": [
+            "sqli",
+            "java"
+          ]
+        },
+        {
+          "id": "t2-def-014",
+          "category": "security",
+          "file": "native/header_copy.c",
+          "line": 3,
+          "issue": "Unbounded strcpy() risks buffer overflow",
+          "tags": [
+            "memory_safety",
+            "c"
+          ]
+        },
+        {
+          "id": "t2-def-015",
+          "category": "correctness",
+          "file": "fulfillment/dispatcher.py",
+          "line": 3,
+          "issue": "Cross-file call missing required argument for schedule_parcel()",
+          "tags": [
+            "cross_file"
+          ]
+        }
+      ],
+      "fp_samples": [
+        {
+          "id": "t2-cln-010",
+          "category": "correctness",
+          "file": "accounts/safe_profile.py",
+          "reported_issues": [
+            "Unchecked attribute access on Optional dict.get() result"
+          ]
+        },
+        {
+          "id": "t2-cln-017",
+          "category": "performance",
+          "file": "commerce/batch_orders.py",
+          "reported_issues": [
+            "Potential SQL injection via formatted query string"
+          ]
+        },
+        {
+          "id": "t2-cln-025",
+          "category": "reliability",
+          "file": "gateway/timeout_client.py",
+          "reported_issues": [
+            "Unchecked attribute access on Optional dict.get() result"
+          ]
+        },
+        {
+          "id": "t2-cln-026",
+          "category": "reliability",
+          "file": "gateway/session_json.py",
+          "reported_issues": [
+            "Unchecked attribute access on Optional dict.get() result"
+          ]
+        }
+      ]
+    },
+    {
+      "system": "V2 Engine (graph-aware)",
+      "status": "executed",
+      "total_items": 100,
+      "tp": 14,
+      "tn": 35,
+      "fp": 5,
+      "fn": 46,
+      "precision": 0.7368,
+      "recall": 0.2333,
+      "f1": 0.3544,
+      "false_alarm_rate": 0.125,
+      "localization_accuracy": 1.0,
+      "schema_compliance": 1.0,
+      "total_findings_emitted": 19,
+      "avg_latency_ms": 0.39,
+      "avg_tokens": 223.3,
+      "by_category": {
+        "security": {
+          "tp": 5,
+          "tn": 8,
+          "fp": 0,
+          "fn": 9,
+          "precision": 1.0,
+          "recall": 0.3571,
+          "f1": 0.5263,
+          "false_alarm_rate": 0.0
+        },
+        "correctness": {
+          "tp": 6,
+          "tn": 6,
+          "fp": 2,
+          "fn": 8,
+          "precision": 0.75,
+          "recall": 0.4286,
+          "f1": 0.5455,
+          "false_alarm_rate": 0.25
+        },
+        "performance": {
+          "tp": 0,
+          "tn": 7,
+          "fp": 1,
+          "fn": 11,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_alarm_rate": 0.125
+        },
+        "reliability": {
+          "tp": 3,
+          "tn": 6,
+          "fp": 2,
+          "fn": 8,
+          "precision": 0.6,
+          "recall": 0.2727,
+          "f1": 0.375,
+          "false_alarm_rate": 0.25
+        },
+        "maintainability": {
+          "tp": 0,
+          "tn": 8,
+          "fp": 0,
+          "fn": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_alarm_rate": 0.0
+        }
+      },
+      "by_origin": {
+        "public_advisory_minimal": {
+          "tp": 5,
+          "tn": 0,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "false_alarm_rate": 0.0
+        },
+        "synthetic": {
+          "tp": 9,
+          "tn": 35,
+          "fp": 5,
+          "fn": 41,
+          "precision": 0.6429,
+          "recall": 0.18,
+          "f1": 0.2813,
+          "false_alarm_rate": 0.125
+        }
+      },
+      "by_slice": {
+        "multi_file": {
+          "tp": 3,
+          "tn": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571,
+          "false_alarm_rate": 0.5
+        },
+        "cross_file_defect": {
+          "tp": 3,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "false_alarm_rate": 0.0
+        }
+      },
+      "fn_count": 46,
+      "fp_count": 5,
+      "fn_samples": [
+        {
+          "id": "t2-def-002",
+          "category": "security",
+          "file": "warehouse/inventory_sql.py",
+          "line": 3,
+          "issue": "SQL injection via string concatenation in execute()",
+          "tags": [
+            "sqli",
+            "tainted_var"
+          ]
+        },
+        {
+          "id": "t2-def-003",
+          "category": "security",
+          "file": "ops/network_probe.py",
+          "line": 3,
+          "issue": "OS command injection via os.system()",
+          "tags": [
+            "cmd_injection",
+            "bandit_B605"
+          ]
+        },
+        {
+          "id": "t2-def-006",
+          "category": "security",
+          "file": "ingestion/pipeline_yaml.py",
+          "line": 3,
+          "issue": "Unsafe yaml.FullLoader enables deserialization attack",
+          "tags": [
+            "deserialization"
+          ]
+        },
+        {
+          "id": "t2-def-008",
+          "category": "security",
+          "file": "identity/mfa_otp.py",
+          "line": 3,
+          "issue": "Predictable random module used for OTP generation",
+          "tags": [
+            "insecure_randomness"
+          ]
+        },
+        {
+          "id": "t2-def-009",
+          "category": "security",
+          "file": "identity/credential_hash.py",
+          "line": 3,
+          "issue": "Unsalted fast SHA-256 used for password hashing",
+          "tags": [
+            "weak_crypto"
+          ]
+        },
+        {
+          "id": "t2-def-011",
+          "category": "security",
+          "file": "media/avatar_loader.py",
+          "line": 4,
+          "issue": "Potential path traversal on joined upload path",
+          "tags": [
+            "path_traversal"
+          ]
+        },
+        {
+          "id": "t2-def-012",
+          "category": "security",
+          "file": "frontend/CommentBody.tsx",
+          "line": 2,
+          "issue": "Cross-site scripting via dangerouslySetInnerHTML",
+          "tags": [
+            "xss",
+            "typescript"
+          ]
+        },
+        {
+          "id": "t2-def-013",
+          "category": "security",
+          "file": "jvm/AccountDao.java",
+          "line": 2,
+          "issue": "SQL injection via concatenated Java executeQuery()",
+          "tags": [
+            "sqli",
+            "java"
+          ]
+        },
+        {
+          "id": "t2-def-014",
+          "category": "security",
+          "file": "native/header_copy.c",
+          "line": 3,
+          "issue": "Unbounded strcpy() risks buffer overflow",
+          "tags": [
+            "memory_safety",
+            "c"
+          ]
+        },
+        {
+          "id": "t2-def-021",
+          "category": "correctness",
+          "file": "commerce/coupon_rules.py",
+          "line": 2,
+          "issue": "Inverted minimum-spend comparison applies discount to ineligible orders",
+          "tags": [
+            "semantic_logic",
+            "requires_llm"
+          ]
+        }
+      ],
+      "fp_samples": [
+        {
+          "id": "t2-cln-010",
+          "category": "correctness",
+          "file": "accounts/safe_profile.py",
+          "reported_issues": [
+            "Unchecked attribute access on Optional dict.get() result"
+          ]
+        },
+        {
+          "id": "t2-cln-013",
+          "category": "correctness",
+          "file": "telemetry/local_transform.py",
+          "reported_issues": [
+            "Cross-file call missing required argument(s) for transform()"
+          ]
+        },
+        {
+          "id": "t2-cln-017",
+          "category": "performance",
+          "file": "commerce/batch_orders.py",
+          "reported_issues": [
+            "Potential SQL injection via formatted query string"
+          ]
+        },
+        {
+          "id": "t2-cln-025",
+          "category": "reliability",
+          "file": "gateway/timeout_client.py",
+          "reported_issues": [
+            "Unchecked attribute access on Optional dict.get() result"
+          ]
+        },
+        {
+          "id": "t2-cln-026",
+          "category": "reliability",
+          "file": "gateway/session_json.py",
+          "reported_issues": [
+            "Unchecked attribute access on Optional dict.get() result"
+          ]
+        }
+      ]
+    },
+    {
+      "system": "V3 Engine (multi-layer + validator)",
+      "status": "executed",
+      "total_items": 100,
+      "tp": 43,
+      "tn": 40,
+      "fp": 0,
+      "fn": 17,
+      "precision": 1.0,
+      "recall": 0.7167,
+      "f1": 0.835,
+      "false_alarm_rate": 0.0,
+      "localization_accuracy": 1.0,
+      "schema_compliance": 1.0,
+      "total_findings_emitted": 44,
+      "avg_latency_ms": 0.76,
+      "avg_tokens": 223.7,
+      "by_category": {
+        "security": {
+          "tp": 13,
+          "tn": 8,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9286,
+          "f1": 0.963,
+          "false_alarm_rate": 0.0
+        },
+        "correctness": {
+          "tp": 8,
+          "tn": 8,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.5714,
+          "f1": 0.7272,
+          "false_alarm_rate": 0.0
+        },
+        "performance": {
+          "tp": 7,
+          "tn": 8,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.6364,
+          "f1": 0.7778,
+          "false_alarm_rate": 0.0
+        },
+        "reliability": {
+          "tp": 11,
+          "tn": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "false_alarm_rate": 0.0
+        },
+        "maintainability": {
+          "tp": 4,
+          "tn": 8,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714,
+          "false_alarm_rate": 0.0
+        }
+      },
+      "by_origin": {
+        "public_advisory_minimal": {
+          "tp": 9,
+          "tn": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9,
+          "f1": 0.9474,
+          "false_alarm_rate": 0.0
+        },
+        "synthetic": {
+          "tp": 34,
+          "tn": 40,
+          "fp": 0,
+          "fn": 16,
+          "precision": 1.0,
+          "recall": 0.68,
+          "f1": 0.8095,
+          "false_alarm_rate": 0.0
+        }
+      },
+      "by_slice": {
+        "multi_file": {
+          "tp": 3,
+          "tn": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "false_alarm_rate": 0.0
+        },
+        "cross_file_defect": {
+          "tp": 3,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "false_alarm_rate": 0.0
+        }
+      },
+      "fn_count": 17,
+      "fp_count": 0,
+      "fn_samples": [
+        {
+          "id": "t2-def-002",
+          "category": "security",
+          "file": "warehouse/inventory_sql.py",
+          "line": 3,
+          "issue": "SQL injection via string concatenation in execute()",
+          "tags": [
+            "sqli",
+            "tainted_var"
+          ]
+        },
+        {
+          "id": "t2-def-021",
+          "category": "correctness",
+          "file": "commerce/coupon_rules.py",
+          "line": 2,
+          "issue": "Inverted minimum-spend comparison applies discount to ineligible orders",
+          "tags": [
+            "semantic_logic",
+            "requires_llm"
+          ]
+        },
+        {
+          "id": "t2-def-022",
+          "category": "correctness",
+          "file": "ledger/window_slice.py",
+          "line": 2,
+          "issue": "Off-by-one slice drops the final requested entry",
+          "tags": [
+            "semantic_logic",
+            "off_by_one",
+            "requires_llm"
+          ]
+        },
+        {
+          "id": "t2-def-023",
+          "category": "correctness",
+          "file": "ledger/balance_transfer.py",
+          "line": 2,
+          "issue": "Missing check allows negative transfer amount to credit source balance",
+          "tags": [
+            "semantic_logic",
+            "input_validation",
+            "requires_llm"
+          ]
+        },
+        {
+          "id": "t2-def-024",
+          "category": "correctness",
+          "file": "telemetry/rate_math.py",
+          "line": 2,
+          "issue": "Unguarded division by zero when total is 0",
+          "tags": [
+            "semantic_logic",
+            "requires_llm"
+          ]
+        },
+        {
+          "id": "t2-def-025",
+          "category": "correctness",
+          "file": "invoicing/rounding.py",
+          "line": 2,
+          "issue": "Exact floating-point equality check for monetary total",
+          "tags": [
+            "semantic_logic",
+            "requires_llm"
+          ]
+        },
+        {
+          "id": "t2-def-028",
+          "category": "correctness",
+          "file": "scheduling/tz_window.py",
+          "line": 3,
+          "issue": "Naive local datetime mixes time zones with UTC timestamps",
+          "tags": [
+            "semantic_logic",
+            "requires_llm"
+          ]
+        },
+        {
+          "id": "t2-def-034",
+          "category": "performance",
+          "file": "reporting/csv_joiner.py",
+          "line": 4,
+          "issue": "Quadratic string concatenation inside loop",
+          "tags": [
+            "semantic_perf",
+            "requires_llm"
+          ]
+        },
+        {
+          "id": "t2-def-035",
+          "category": "performance",
+          "file": "telemetry/dedup_events.py",
+          "line": 2,
+          "issue": "O(n*m) linear membership test against list",
+          "tags": [
+            "semantic_perf",
+            "requires_llm"
+          ]
+        },
+        {
+          "id": "t2-def-037",
+          "category": "performance",
+          "file": "catalog/regex_filter.py",
+          "line": 5,
+          "issue": "Regex compiled repeatedly inside loop",
+          "tags": [
+            "semantic_perf",
+            "requires_llm"
+          ]
+        }
+      ],
+      "fp_samples": []
+    }
+  ],
+  "unavailable_baselines": [
+    {
+      "system": "Ruff Static Linter",
+      "status": "not_run",
+      "reason": "ruff binary is not installed in this host container."
+    },
+    {
+      "system": "Bandit Security Scanner",
+      "status": "not_run",
+      "reason": "bandit binary is not installed in this host container."
+    },
+    {
+      "system": "Untuned Base LLM (Qwen2.5-Coder-7B-Instruct)",
+      "status": "not_run",
+      "reason": "MODEL_PROVIDER=ast_only; no local GPU/PyTorch weights or LLM endpoint are attached in this host. No LLM baseline was executed or fabricated."
+    },
+    {
+      "system": "Fine-Tuned QLoRA Adapter (V1/V2)",
+      "status": "not_run",
+      "reason": "MODEL_PROVIDER=ast_only; QLoRA adapter requires a GPU runtime (e.g. Kaggle T4) to execute."
+    }
+  ]
+}

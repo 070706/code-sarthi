@@ -1,0 +1,109 @@
+{
+  "benchmark_version": "task2-bench-v1.0.0",
+  "benchmark_sha256": "8476809632a1b6bf86b1df77b3256f4c52f3babaa5309ca9fdb967b9649432f4",
+  "frozen_v1_test_sha256": "368ab227726ca5aeb4bd0850819950e0526fc6c7cc4c30d7a644eee827a2339a",
+  "frozen_v1_test_intact": true,
+  "status": "PASS",
+  "counts": {
+    "total": 100,
+    "defective": 60,
+    "clean": 40,
+    "by_category": {
+      "security": 22,
+      "correctness": 22,
+      "performance": 19,
+      "reliability": 19,
+      "maintainability": 18
+    },
+    "by_language": {
+      "python": 85,
+      "typescript": 7,
+      "java": 1,
+      "c": 2,
+      "go": 2,
+      "javascript": 3
+    },
+    "by_origin": {
+      "public_advisory_minimal": 10,
+      "synthetic": 90
+    },
+    "multi_file": 5,
+    "cross_file_defects": 3
+  },
+  "checks": {
+    "schema_errors": 0,
+    "evidence_errors": 0,
+    "provenance_errors": 0,
+    "duplicate_ids": 0,
+    "duplicate_diffs": 0,
+    "duplicate_code": 0,
+    "exact_leakage_total": 0
+  },
+  "leakage_checks": {
+    "v1_train": {
+      "external_count": 49,
+      "file_path_overlap_count": 0,
+      "file_path_overlap": [],
+      "exact_diff_overlap_count": 0,
+      "exact_code_overlap_count": 0,
+      "high_jaccard_085_count": 0,
+      "high_jaccard_samples": []
+    },
+    "v1_validation": {
+      "external_count": 15,
+      "file_path_overlap_count": 0,
+      "file_path_overlap": [],
+      "exact_diff_overlap_count": 0,
+      "exact_code_overlap_count": 0,
+      "high_jaccard_085_count": 0,
+      "high_jaccard_samples": []
+    },
+    "v1_test_frozen": {
+      "external_count": 14,
+      "file_path_overlap_count": 0,
+      "file_path_overlap": [],
+      "exact_diff_overlap_count": 0,
+      "exact_code_overlap_count": 0,
+      "high_jaccard_085_count": 0,
+      "high_jaccard_samples": []
+    },
+    "v2_train": {
+      "external_count": 77,
+      "file_path_overlap_count": 0,
+      "file_path_overlap": [],
+      "exact_diff_overlap_count": 0,
+      "exact_code_overlap_count": 0,
+      "high_jaccard_085_count": 0,
+      "high_jaccard_samples": []
+    },
+    "v2_validation": {
+      "external_count": 23,
+      "file_path_overlap_count": 0,
+      "file_path_overlap": [],
+      "exact_diff_overlap_count": 0,
+      "exact_code_overlap_count": 0,
+      "high_jaccard_085_count": 0,
+      "high_jaccard_samples": []
+    },
+    "v2_test_frozen": {
+      "external_count": 14,
+      "file_path_overlap_count": 0,
+      "file_path_overlap": [],
+      "exact_diff_overlap_count": 0,
+      "exact_code_overlap_count": 0,
+      "high_jaccard_085_count": 0,
+      "high_jaccard_samples": []
+    },
+    "v3_adversarial": {
+      "external_count": 18,
+      "file_path_overlap_count": 0,
+      "file_path_overlap": [],
+      "exact_diff_overlap_count": 0,
+      "exact_code_overlap_count": 0,
+      "high_jaccard_085_count": 0,
+      "high_jaccard_samples": []
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

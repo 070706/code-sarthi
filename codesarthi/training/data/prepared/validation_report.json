@@ -1,0 +1,48 @@
+{
+  "compatible_with_kaggle_train_qlora": true,
+  "schema_fields_verified": [
+    "confidence",
+    "evidence",
+    "file",
+    "issue",
+    "line",
+    "reason",
+    "severity"
+  ],
+  "train_check": {
+    "total_lines": 49,
+    "kept": 49,
+    "invalid_json_line": 0,
+    "missing_messages": 0,
+    "invalid_role_or_empty": 0,
+    "invalid_assistant_schema": 0,
+    "exact_duplicates_removed": 0
+  },
+  "validation_check": {
+    "total_lines": 15,
+    "kept": 15,
+    "invalid_json_line": 0,
+    "missing_messages": 0,
+    "invalid_role_or_empty": 0,
+    "invalid_assistant_schema": 0,
+    "exact_duplicates_removed": 0
+  },
+  "test_check": {
+    "total_lines": 14,
+    "kept": 14,
+    "invalid_json_line": 0,
+    "missing_messages": 0,
+    "invalid_role_or_empty": 0,
+    "invalid_assistant_schema": 0,
+    "exact_duplicates_removed": 0
+  },
+  "kaggle_trainer_split_manifest": {
+    "split_mode": "explicit_eval_file",
+    "train_count": 49,
+    "eval_count": 15,
+    "overlap_found": 0,
+    "overlap_dropped": 0,
+    "seed": 42
+  },
+  "note": "PASS: train.jsonl, validation.jsonl, and test.jsonl all passed kaggle_train_qlora.load_and_validate_jsonl(require_valid_json_output=True) with zero leakage. Never pass test.jsonl to training."
+}

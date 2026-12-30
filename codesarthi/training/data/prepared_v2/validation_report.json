@@ -1,0 +1,42 @@
+{
+  "version": "v2_targeted",
+  "compatible_with_kaggle_train_qlora": true,
+  "frozen_test_sha256_verified": true,
+  "frozen_test_sha256": "368ab227726ca5aeb4bd0850819950e0526fc6c7cc4c30d7a644eee827a2339a",
+  "train_check": {
+    "total_lines": 77,
+    "kept": 77,
+    "invalid_json_line": 0,
+    "missing_messages": 0,
+    "invalid_role_or_empty": 0,
+    "invalid_assistant_schema": 0,
+    "exact_duplicates_removed": 0
+  },
+  "validation_check": {
+    "total_lines": 23,
+    "kept": 23,
+    "invalid_json_line": 0,
+    "missing_messages": 0,
+    "invalid_role_or_empty": 0,
+    "invalid_assistant_schema": 0,
+    "exact_duplicates_removed": 0
+  },
+  "test_check": {
+    "total_lines": 14,
+    "kept": 14,
+    "invalid_json_line": 0,
+    "missing_messages": 0,
+    "invalid_role_or_empty": 0,
+    "invalid_assistant_schema": 0,
+    "exact_duplicates_removed": 0
+  },
+  "kaggle_trainer_split_manifest": {
+    "split_mode": "explicit_eval_file",
+    "train_count": 77,
+    "eval_count": 23,
+    "overlap_found": 0,
+    "overlap_dropped": 0,
+    "seed": 42
+  },
+  "note": "PASS: Original 14-example test.jsonl is untouched byte-for-byte; original train/validation boundaries are preserved; all 36 new synthetic examples passed exact 7-field JSON schema, verbatim evidence grounding, deduplication, and zero leakage."
+}

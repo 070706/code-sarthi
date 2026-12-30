@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["local-infra"]
+    environment:
+      POSTGRES_USER: codesarthi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_env}
+      POSTGRES_DB: codesarthi
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["local-infra"]
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: ..
+      dockerfile: infrastructure/docker/Dockerfile.backend
+    env_file:
+      - ../.env
+    environment:
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-ast_only}
+      DATABASE_URL: ${DATABASE_URL:-}
+      REDIS_URL: ${REDIS_URL:-}
+      FAISS_INDEX_DIR: /data/faiss
+    ports:
+      - "8000:8000"
+    volumes:
+      - faissdata:/data/faiss
+
+  worker:
+    build:
+      context: ..
+      dockerfile: infrastructure/docker/Dockerfile.backend
+    profiles: ["worker"]
+    command: ["celery", "-A", "app.workers.tasks", "worker", "--loglevel=info"]
+    env_file:
+      - ../.env
+    environment:
+      REDIS_URL: ${REDIS_URL:-}
+      FAISS_INDEX_DIR: /data/faiss
+    volumes:
+      - faissdata:/data/faiss
+
+volumes:
+  pgdata:
+  faissdata:
