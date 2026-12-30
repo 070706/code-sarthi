@@ -65,7 +65,7 @@ export function EvaluationPage() {
 
   const handleRunAblation = async () => {
     if (!repoId || !prId) {
-      setError('Select an indexed repository and a pull request to compare retrieval strategies.');
+      setError('Select a repository and pull request first.');
       return;
     }
     setBusy(true);
@@ -76,7 +76,7 @@ export function EvaluationPage() {
         method: 'POST',
         body: JSON.stringify({repositoryId: repoId, pullRequestId: prId}),
       });
-      setMessage('Retrieval ablation complete across diff, similarity, graph, and combined strategies.');
+      setMessage('Retrieval comparison complete.');
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Evaluation run failed.');
@@ -95,9 +95,9 @@ export function EvaluationPage() {
         body: JSON.stringify({}),
       });
       setBenchmark(data);
-      setMessage('V2 vs V3 benchmark complete across frozen V1 test (14) and V3 adversarial suite (18).');
+      setMessage('V2 vs V3 benchmark complete.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'V3 benchmark failed.');
+      setError(err instanceof Error ? err.message : 'Benchmark failed.');
     } finally {
       setBenchmarkBusy(false);
     }
@@ -122,10 +122,10 @@ export function EvaluationPage() {
         }),
       });
       setNotes('');
-      setMessage('Developer rating recorded.');
+      setMessage('Rating saved.');
       await loadAll();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Rating submission failed.');
+      setError(err instanceof Error ? err.message : 'Rating failed.');
     } finally {
       setBusy(false);
     }
@@ -135,23 +135,21 @@ export function EvaluationPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-slate-800 pb-5">
-        <h1 className="text-2xl font-semibold tracking-tight text-white">Evaluation & Experiments</h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Compare <code className="text-cyan-300">diff</code>, <code className="text-cyan-300">similarity</code>,{' '}
-          <code className="text-cyan-300">graph</code>, and <code className="text-cyan-300">combined</code>{' '}
-          retrieval live against your indexed repositories, and record 5-dimension developer usefulness ratings.
+      <div className="border-b border-[#DCE8FA] pb-5">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#0B1220]">Evaluation</h1>
+        <p className="mt-1 text-sm text-slate-600">
+          Compare retrieval strategies, benchmark V2 vs V3, and rate findings.
         </p>
       </div>
 
       {/* Run Ablation Controls */}
-      <div className="bg-[#0F1623] border border-slate-800 rounded-lg p-5 flex flex-col md:flex-row md:items-end gap-3">
+      <div className="surface-card p-5 flex flex-col md:flex-row md:items-end gap-3">
         <div className="flex-1">
-          <label className="block text-xs text-slate-400 mb-1">Repository</label>
+          <label className="block text-xs font-medium text-slate-600 mb-1">Repository</label>
           <select
             value={repoId}
             onChange={(e) => setRepoId(e.target.value)}
-            className="w-full px-3 py-2 text-xs bg-[#090D16] border border-slate-700 rounded-md text-slate-100"
+            className="w-full px-3 py-2 text-xs bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] focus:outline-none focus:bg-white focus:border-[#0066FF]"
           >
             <option value="">Select repository...</option>
             {repos.map((r) => (
@@ -162,11 +160,11 @@ export function EvaluationPage() {
           </select>
         </div>
         <div className="flex-1">
-          <label className="block text-xs text-slate-400 mb-1">Pull request</label>
+          <label className="block text-xs font-medium text-slate-600 mb-1">Pull request</label>
           <select
             value={prId}
             onChange={(e) => setPrId(e.target.value)}
-            className="w-full px-3 py-2 text-xs bg-[#090D16] border border-slate-700 rounded-md text-slate-100"
+            className="w-full px-3 py-2 text-xs bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] focus:outline-none focus:bg-white focus:border-[#0066FF]"
           >
             <option value="">Select pull request...</option>
             {prs.map((p) => (
@@ -180,50 +178,50 @@ export function EvaluationPage() {
           type="button"
           disabled={busy || !repoId || !prId}
           onClick={handleRunAblation}
-          className="px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-md whitespace-nowrap cursor-pointer disabled:opacity-50"
+          className="neon-btn px-4 py-2 text-xs font-medium rounded-lg whitespace-nowrap cursor-pointer disabled:opacity-50"
         >
-          Run Retrieval Comparison
+          Run Comparison
         </button>
         <button
           type="button"
           disabled={benchmarkBusy}
           onClick={handleRunV3Benchmark}
-          className="px-4 py-2 text-xs font-medium text-cyan-200 bg-cyan-950/70 hover:bg-cyan-900/70 border border-cyan-800/70 rounded-md whitespace-nowrap cursor-pointer disabled:opacity-50"
+          className="px-4 py-2 text-xs font-medium text-[#0055E6] bg-[#EBF3FF] hover:bg-[#DCEBFF] border border-[#BFD8FF] rounded-lg whitespace-nowrap cursor-pointer disabled:opacity-50"
         >
-          {benchmarkBusy ? 'Running V2 vs V3...' : 'Run V2 vs V3 Benchmark'}
+          {benchmarkBusy ? 'Running...' : 'V2 vs V3 Benchmark'}
         </button>
       </div>
 
       {benchmark && (
-        <div className="bg-[#0F1623] border border-slate-800 rounded-lg p-5 space-y-4">
+        <div className="surface-card p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-white">V2 vs V3 Accuracy Benchmark (Synthetic Labeled Suites)</h2>
-            <span className="text-[11px] text-slate-400">{benchmark.note}</span>
+            <h2 className="text-sm font-semibold text-[#0B1220]">V2 vs V3 Benchmark</h2>
+            <span className="text-[11px] text-slate-500">{benchmark.note}</span>
           </div>
           {[
-            {title: `Frozen V1 Test Set (${benchmark.frozen_v1_test.count} examples — read-only)`, systems: benchmark.frozen_v1_test.systems},
-            {title: `V3 Adversarial Suite (${benchmark.v3_adversarial_benchmark.count} examples)`, systems: benchmark.v3_adversarial_benchmark.systems},
+            {title: `Frozen V1 Test (${benchmark.frozen_v1_test.count})`, systems: benchmark.frozen_v1_test.systems},
+            {title: `V3 Adversarial Suite (${benchmark.v3_adversarial_benchmark.count})`, systems: benchmark.v3_adversarial_benchmark.systems},
           ].map((suite) => (
             <div key={suite.title} className="space-y-2">
-              <div className="text-xs font-medium text-slate-300">{suite.title}</div>
-              <div className="overflow-x-auto border border-slate-800 rounded-md">
+              <div className="text-xs font-semibold text-slate-700">{suite.title}</div>
+              <div className="overflow-x-auto border border-[#DCE8FA] rounded-lg">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="bg-[#0B101B] text-slate-400 border-b border-slate-800 text-left">
-                      <th className="px-3 py-2">System</th>
-                      <th className="px-2 py-2 text-right">Precision</th>
-                      <th className="px-2 py-2 text-right">Recall</th>
-                      <th className="px-2 py-2 text-right">F1</th>
-                      <th className="px-2 py-2 text-right">False Alarm</th>
-                      <th className="px-2 py-2 text-right">TP / FN</th>
-                      <th className="px-2 py-2 text-right">FP / TN</th>
-                      <th className="px-2 py-2 text-right">Loc. Acc</th>
-                      <th className="px-3 py-2 text-right">Schema</th>
+                    <tr className="bg-[#F5F9FF] text-slate-600 border-b border-[#DCE8FA] text-left">
+                      <th className="px-3 py-2 font-medium">System</th>
+                      <th className="px-2 py-2 text-right font-medium">Precision</th>
+                      <th className="px-2 py-2 text-right font-medium">Recall</th>
+                      <th className="px-2 py-2 text-right font-medium">F1</th>
+                      <th className="px-2 py-2 text-right font-medium">False Alarm</th>
+                      <th className="px-2 py-2 text-right font-medium">TP / FN</th>
+                      <th className="px-2 py-2 text-right font-medium">FP / TN</th>
+                      <th className="px-2 py-2 text-right font-medium">Loc. Acc</th>
+                      <th className="px-3 py-2 text-right font-medium">Schema</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/70 font-mono tabular-nums">
+                  <tbody className="divide-y divide-[#EEF4FD] font-mono tabular-nums">
                     {suite.systems.map((s) => (
-                      <tr key={s.system} className={s.system.includes('V3') ? 'bg-cyan-950/20 text-cyan-100' : 'text-slate-300'}>
+                      <tr key={s.system} className={s.system.includes('V3') ? 'bg-[#EBF3FF] text-[#004ECC]' : 'text-slate-700'}>
                         <td className="px-3 py-2 font-sans font-medium">{s.system}</td>
                         <td className="px-2 py-2 text-right">{(s.precision * 100).toFixed(1)}%</td>
                         <td className="px-2 py-2 text-right">{(s.recall * 100).toFixed(1)}%</td>
@@ -244,86 +242,96 @@ export function EvaluationPage() {
       )}
 
       {message && (
-        <div className="p-3 rounded-lg bg-emerald-950/40 border border-emerald-800/60 text-xs text-emerald-300">
+        <div className="p-3 rounded-lg bg-[#EBF3FF] border border-[#BFD8FF] text-xs text-[#004ECC]">
           {message}
         </div>
       )}
       {error && (
-        <div className="p-3 rounded-lg bg-rose-950/40 border border-rose-800/60 text-xs text-rose-300">
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
           {error}
         </div>
       )}
 
       {latestRun ? (
         <div className="space-y-5">
-          <div className="bg-[#0F1623] border border-slate-800 rounded-lg p-5 space-y-3">
+          <div className="surface-card p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-white">{latestRun.name}</h2>
-              <span className="text-xs text-slate-400">{latestRun.note}</span>
+              <h2 className="text-sm font-semibold text-[#0B1220]">{latestRun.name}</h2>
+              <span className="text-xs text-slate-500">{latestRun.note}</span>
             </div>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={latestRun.strategies} margin={{top: 8, right: 8, left: -16, bottom: 0}}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
-                  <XAxis dataKey="strategy" stroke="#94A3B8" fontSize={12} />
-                  <YAxis stroke="#94A3B8" fontSize={12} allowDecimals={false} />
-                  <Tooltip contentStyle={{backgroundColor: '#0B101B', borderColor: '#334155', fontSize: 12}} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E6EFFC" />
+                  <XAxis dataKey="strategy" stroke="#64748B" fontSize={12} />
+                  <YAxis stroke="#64748B" fontSize={12} allowDecimals={false} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FFFFFF',
+                      borderColor: '#DCE8FA',
+                      borderRadius: 10,
+                      color: '#0B1220',
+                      fontSize: 12,
+                      boxShadow: '0 8px 24px rgba(0, 74, 194, 0.08)',
+                    }}
+                  />
                   <Legend wrapperStyle={{fontSize: 12}} />
-                  <Bar dataKey="retrievedChunks" fill="#06B6D4" name="Retrieved Chunks" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="keptFindings" fill="#3B82F6" name="Kept Findings" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="retrievedChunks" fill="#00B4FF" name="Retrieved Chunks" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="keptFindings" fill="#0066FF" name="Kept Findings" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="droppedFindings" fill="#F59E0B" name="Suppressed" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="bg-[#0F1623] border border-slate-800 rounded-lg overflow-hidden">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="bg-[#0B101B] border-b border-slate-800 text-left text-slate-400">
-                  <th className="px-5 py-2.5">Strategy</th>
-                  <th className="px-3 py-2.5 text-right">Chunks</th>
-                  <th className="px-3 py-2.5 text-right">Tokens</th>
-                  <th className="px-3 py-2.5 text-right">Raw</th>
-                  <th className="px-3 py-2.5 text-right">Kept</th>
-                  <th className="px-3 py-2.5 text-right">Dropped</th>
-                  <th className="px-5 py-2.5 text-right">Latency</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/70 font-mono tabular-nums">
-                {latestRun.strategies.map((s) => (
-                  <tr key={s.strategy}>
-                    <td className="px-5 py-2.5 text-slate-100 font-semibold">{s.strategy}</td>
-                    <td className="px-3 py-2.5 text-right text-cyan-300">{s.retrievedChunks}</td>
-                    <td className="px-3 py-2.5 text-right text-slate-300">{s.totalTokens}</td>
-                    <td className="px-3 py-2.5 text-right text-slate-400">{s.rawFindings}</td>
-                    <td className="px-3 py-2.5 text-right text-emerald-400">{s.keptFindings}</td>
-                    <td className="px-3 py-2.5 text-right text-amber-400">{s.droppedFindings}</td>
-                    <td className="px-5 py-2.5 text-right text-slate-300">{s.latencyMs.toFixed(1)}ms</td>
+          <div className="surface-card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="bg-[#F5F9FF] border-b border-[#DCE8FA] text-left text-slate-600">
+                    <th className="px-5 py-2.5 font-medium">Strategy</th>
+                    <th className="px-3 py-2.5 text-right font-medium">Chunks</th>
+                    <th className="px-3 py-2.5 text-right font-medium">Tokens</th>
+                    <th className="px-3 py-2.5 text-right font-medium">Raw</th>
+                    <th className="px-3 py-2.5 text-right font-medium">Kept</th>
+                    <th className="px-3 py-2.5 text-right font-medium">Dropped</th>
+                    <th className="px-5 py-2.5 text-right font-medium">Latency</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-[#EEF4FD] font-mono tabular-nums">
+                  {latestRun.strategies.map((s) => (
+                    <tr key={s.strategy} className="hover:bg-[#F8FBFF]">
+                      <td className="px-5 py-2.5 text-[#0B1220] font-semibold">{s.strategy}</td>
+                      <td className="px-3 py-2.5 text-right text-[#0066FF]">{s.retrievedChunks}</td>
+                      <td className="px-3 py-2.5 text-right text-slate-700">{s.totalTokens}</td>
+                      <td className="px-3 py-2.5 text-right text-slate-500">{s.rawFindings}</td>
+                      <td className="px-3 py-2.5 text-right text-emerald-700">{s.keptFindings}</td>
+                      <td className="px-3 py-2.5 text-right text-amber-700">{s.droppedFindings}</td>
+                      <td className="px-5 py-2.5 text-right text-slate-600">{s.latencyMs.toFixed(1)}ms</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       ) : (
-        <div className="bg-[#0F1623] border border-slate-800 rounded-lg p-8 text-center text-sm text-slate-400">
-          No recorded evaluation runs yet. Select a repository and pull request above to run a live
-          retrieval strategy comparison.
+        <div className="surface-card p-8 text-center text-sm text-slate-500">
+          Run a comparison above to see retrieval metrics.
         </div>
       )}
 
       {/* Developer Rating Form */}
-      <form onSubmit={handleSubmitRating} className="bg-[#0F1623] border border-slate-800 rounded-lg p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-white">Human usefulness rating (1–5)</h2>
+      <form onSubmit={handleSubmitRating} className="surface-card p-5 space-y-4">
+        <h2 className="text-sm font-semibold text-[#0B1220]">Rate Finding (1–5)</h2>
         {findings.length === 0 ? (
-          <div className="text-xs text-slate-500">Run a review to generate findings before recording developer ratings.</div>
+          <div className="text-xs text-slate-500">Review a pull request to rate findings.</div>
         ) : (
           <>
             <select
               value={ratingFindingId}
               onChange={(e) => setRatingFindingId(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-[#090D16] border border-slate-700 rounded-md text-slate-100"
+              className="w-full px-3 py-2 text-xs bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] focus:outline-none focus:bg-white focus:border-[#0066FF]"
             >
               {findings.map((f) => (
                 <option key={f.id} value={f.id}>
@@ -340,8 +348,8 @@ export function EvaluationPage() {
                 {label: 'Usefulness', value: overallUsefulness, setter: setOverallUsefulness},
               ].map((dim) => (
                 <div key={dim.label}>
-                  <label className="block text-slate-400 mb-1">
-                    {dim.label}: <span className="text-white font-mono">{dim.value}</span>
+                  <label className="block text-slate-600 mb-1">
+                    {dim.label}: <span className="text-[#0B1220] font-semibold font-mono">{dim.value}</span>
                   </label>
                   <input
                     type="range"
@@ -349,7 +357,7 @@ export function EvaluationPage() {
                     max={5}
                     value={dim.value}
                     onChange={(e) => dim.setter(Number(e.target.value))}
-                    className="w-full accent-blue-500"
+                    className="w-full accent-[#0066FF]"
                   />
                 </div>
               ))}
@@ -358,13 +366,13 @@ export function EvaluationPage() {
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Optional reviewer notes..."
-              className="w-full px-3 py-2 text-xs bg-[#090D16] border border-slate-700 rounded-md text-slate-100"
+              placeholder="Optional notes..."
+              className="w-full px-3 py-2 text-xs bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0066FF]"
             />
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 text-xs font-medium text-white bg-violet-600 hover:bg-violet-500 rounded-md cursor-pointer"
+              className="neon-btn px-4 py-2 text-xs font-medium rounded-lg cursor-pointer disabled:opacity-50"
             >
               Save Rating
             </button>
@@ -372,12 +380,14 @@ export function EvaluationPage() {
         )}
 
         {ratings.length > 0 && (
-          <div className="pt-3 border-t border-slate-800 space-y-2">
-            <div className="text-xs font-medium text-slate-300">Recorded ratings ({ratings.length})</div>
+          <div className="pt-3 border-t border-[#EEF4FD] space-y-2">
+            <div className="text-xs font-semibold text-[#0B1220]">Recent ratings ({ratings.length})</div>
             {ratings.slice(0, 5).map((r) => (
-              <div key={r.id} className="text-xs text-slate-400 flex justify-between gap-2">
-                <span className="truncate text-slate-200">{r.findingTitle}</span>
-                <span className="font-mono tabular-nums shrink-0">overall {r.overallUsefulness}/5</span>
+              <div key={r.id} className="text-xs text-slate-600 flex justify-between gap-2">
+                <span className="truncate text-[#0B1220]">{r.findingTitle}</span>
+                <span className="font-mono text-[#0066FF] font-semibold tabular-nums shrink-0">
+                  {r.overallUsefulness}/5
+                </span>
               </div>
             ))}
           </div>

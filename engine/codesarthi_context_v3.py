@@ -467,6 +467,9 @@ def handle_review_with_context_task3(payload: dict[str, Any]) -> dict[str, Any]:
         elif Path(fp).suffix.lower() in {".java", ".go", ".rs", ".c", ".h", ".cpp", ".cc", ".cxx", ".hpp"}:
             v3._analyze_generic_lang_v3(fp, content, cl, raw_findings)
 
+    # Always scan added (+) lines directly from the unified diff so missing/unindexed files are never skipped.
+    v3.scan_diff_added_lines_v3(diff_text, files, raw_findings)
+
     # Cross-file graph contract check runs ONLY when the strategy retrieves graph edges.
     if strategy in {"graph", "combined"} and graph.get("edges"):
         v3._check_cross_file_contracts_v3(files, changed_map, chunks, graph, retrieved_ids, raw_findings)

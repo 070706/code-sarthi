@@ -1010,16 +1010,26 @@ def validate_findings_v3(
                     continue
                 checks["evidence_near_line"] = True
 
-        # Deduplicate within same file and ±3 lines by category + issue similarity
+        # Deduplicate within same file and ±3 lines by exact evidence match, same line + defect_type, or high issue similarity on same line/evidence
         is_dup = False
+        f_ev_norm = _normalize_ws(str(f.get("evidence") or "")).lower()
         for existing in kept:
-            if existing["file"] == fp and abs(int(existing["line"]) - ln) <= 3:
-                sim = difflib.SequenceMatcher(None, existing["issue"].lower(), f["issue"].lower()).ratio()
-                if sim >= similarity_threshold or (
-                    existing.get("defect_type") == f.get("defect_type") and existing.get("defect_type") not in {"", "general"}
-                ):
-                    is_dup = True
-                    break
+            if existing["file"] != fp:
+                continue
+            ex_ln = int(existing["line"])
+            if abs(ex_ln - ln) > 3:
+                continue
+            ex_ev_norm = _normalize_ws(str(existing.get("evidence") or "")).lower()
+            same_line = ex_ln == ln
+            same_evidence = bool(f_ev_norm and ex_ev_norm and f_ev_norm == ex_ev_norm)
+            sim = difflib.SequenceMatcher(None, existing["issue"].lower(), f["issue"].lower()).ratio()
+            same_defect = (
+                existing.get("defect_type") == f.get("defect_type")
+                and existing.get("defect_type") not in {"", "general"}
+            )
+            if (same_line or same_evidence) and (sim >= similarity_threshold or same_defect):
+                is_dup = True
+                break
         if is_dup:
             dropped.append({**f, "drop_reason": "duplicate_finding", "validation_checks": checks})
             continue
@@ -1027,6 +1037,341 @@ def validate_findings_v3(
         kept.append({**f, "validation_checks": checks})
 
     return kept, dropped
+
+
+_DIFF_GIT_RE = re.compile(r"^diff --git a/.+ b/(.+)$")
+_DIFF_PLUS_FILE_RE = re.compile(r"^\+\+\+\s+(?:b/)?(.+)$")
+_DIFF_HUNK_LINE_RE = re.compile(r"^@@\s+-\d+(?:,\d+)?\s+\+(\d+)(?:,\d+)?\s+@@")
+_SECRET_ASSIGN_RE = re.compile(
+    r"""\b(?:password|passwd|api_?key|secret_?key|auth_?token|access_?token|private_?key|client_?secret|signing_?secret|webhook_?secret)\s*[:=]\s*['"]([^'"]{8,})['"]""",
+    re.IGNORECASE,
+)
+_KNOWN_TOKEN_PREFIX_RE = re.compile(
+    r"\b(?:sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{20,})\b|-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"
+)
+_SQL_CONCAT_SINK_RE = re.compile(
+    r"\b(?:execute|executemany|executescript|executeQuery|executeUpdate|raw|rawquery|query|Exec|Query)\s*\(",
+    re.IGNORECASE,
+)
+_SAFE_SQL_PLACEHOLDER_IN_LINE_RE = re.compile(r"\{placeholders?\}", re.IGNORECASE)
+_ENV_REF_RE = re.compile(r"\b(?:os\.getenv|os\.environ|process\.env|System\.getenv)\b")
+
+
+def parse_diff_added_lines(diff_text: str) -> dict[str, list[tuple[int, str]]]:
+    """Extract every added (+) line and its exact new-file line number from a unified git diff."""
+    added: dict[str, list[tuple[int, str]]] = {}
+    current_file: str | None = None
+    new_line_no = 0
+    for raw in diff_text.splitlines():
+        gm = _DIFF_GIT_RE.match(raw)
+        if gm:
+            cand = gm.group(1).strip()
+            current_file = None if cand == "/dev/null" else cand
+            continue
+        pm = _DIFF_PLUS_FILE_RE.match(raw)
+        if pm:
+            cand = pm.group(1).strip()
+            current_file = None if cand == "/dev/null" else cand
+            if current_file:
+                added.setdefault(current_file, [])
+            continue
+        hm = _DIFF_HUNK_LINE_RE.match(raw)
+        if hm:
+            new_line_no = int(hm.group(1))
+            continue
+        if current_file is None:
+            continue
+        if raw.startswith("+") and not raw.startswith("+++"):
+            added.setdefault(current_file, []).append((max(1, new_line_no), raw[1:]))
+            new_line_no += 1
+        elif raw.startswith("-") and not raw.startswith("---"):
+            continue
+        elif raw.startswith(" ") or raw == "":
+            new_line_no += 1
+    return added
+
+
+def _is_comment_line(stripped: str) -> bool:
+    return (
+        not stripped
+        or stripped.startswith("#")
+        or stripped.startswith("//")
+        or stripped.startswith("/*")
+        or stripped.startswith("*")
+        or stripped.startswith("<!--")
+    )
+
+
+def _has_sql_injection_on_line(stripped: str) -> tuple[bool, str]:
+    if not _SQL_CONCAT_SINK_RE.search(stripped):
+        return False, ""
+    if _SAFE_SQL_PLACEHOLDER_IN_LINE_RE.search(stripped):
+        return False, ""
+    # Skip safe parameterized calls with pure string literal SQL and second arg
+    if re.search(r"\.(?:execute|executemany|query)\s*\(\s*['\"][^'\"]*['\"]\s*,\s*[\(\[\{]", stripped):
+        return False, ""
+    # Python f-string SQL inside execute/query sink (allows nested opposite quotes like '{email}')
+    if re.search(
+        r'\b[fF]("""|\'\'\'|"|\')(?:(?!\1).)*(?:SELECT|INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM)(?:(?!\1).)*\{',
+        stripped,
+        re.IGNORECASE,
+    ):
+        return True, "f-string interpolation"
+    # JS/TS template literal SQL inside query/execute sink
+    if re.search(r"`[^`]*(?:SELECT|INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM)[^`]*\$\{", stripped, re.IGNORECASE):
+        return True, "template literal interpolation"
+    # String concatenation inside execute/query/executeQuery sink
+    if _SQL_KEYWORD_RE.search(stripped) and (
+        re.search(r"['\"]\s*\+\s*[A-Za-z_]", stripped)
+        or re.search(r"[A-Za-z0-9_\)\]]\s*\+\s*['\"]", stripped)
+        or re.search(r"\.format\s*\(", stripped)
+        or re.search(r"['\"]\s*%\s*(?:[A-Za-z_\(\{])", stripped)
+        or re.search(r"fmt\.Sprintf\s*\(", stripped)
+    ):
+        return True, "dynamic string concatenation/formatting"
+    return False, ""
+
+
+def scan_diff_added_lines_v3(
+    diff_text: str,
+    files: dict[str, str],
+    raw_findings: list[dict[str, Any]],
+    source_label: str = "codesarthi_v3_diff_scanner",
+) -> None:
+    """Always scan every added (+) line in a unified diff even when b/<file> is absent from the index/graph."""
+    added_map = parse_diff_added_lines(diff_text)
+    if not added_map:
+        return
+
+    def already_recorded(fp: str, ln: int, defect_type: str) -> bool:
+        for existing in raw_findings:
+            if (
+                existing.get("file") == fp
+                and existing.get("defect_type") == defect_type
+                and int(existing.get("line") or 0) == ln
+            ):
+                return True
+        return False
+
+    def emit(
+        fp: str,
+        ln: int,
+        issue: str,
+        reason: str,
+        severity: str,
+        confidence: float,
+        evidence: str,
+        category: str,
+        suggested_fix: str,
+        defect_type: str,
+    ) -> None:
+        if already_recorded(fp, ln, defect_type):
+            return
+        raw_findings.append(
+            _make_v3_finding(
+                fp,
+                ln,
+                issue,
+                reason,
+                severity,
+                confidence,
+                evidence,
+                category,
+                suggested_fix,
+                defect_type,
+                source=source_label,
+                status_tier="confirmed",
+            )
+        )
+
+    for fp, added_lines in added_map.items():
+        for ln, code_line in added_lines:
+            stripped = code_line.strip()
+            if _is_comment_line(stripped):
+                continue
+
+            # 1. SQL injection via f-string, template literal, format, or concatenation in execute()/query()
+            is_sqli, sqli_kind = _has_sql_injection_on_line(stripped)
+            if is_sqli:
+                emit(
+                    fp,
+                    ln,
+                    "SQL injection via unparameterized query construction",
+                    f"Added diff line builds SQL using {sqli_kind} inside an executable query sink instead of bound parameters, allowing attackers to alter query structure.",
+                    "critical",
+                    0.95,
+                    stripped,
+                    "security",
+                    "Use parameterized placeholders (`?`, `%s`, or `$1`) and pass values as a separate params tuple/array.",
+                    "sql_injection",
+                )
+
+            # 2. Arbitrary code execution via eval() / exec() / new Function()
+            exec_m = re.search(r"(?<![.\w])(eval|exec)\s*\(", stripped)
+            if exec_m and "ast.literal_eval" not in stripped:
+                fn = exec_m.group(1)
+                emit(
+                    fp,
+                    ln,
+                    f"Unsafe {fn}() executes arbitrary code",
+                    f"Added diff line calls `{fn}()`, evaluating dynamic code at runtime and enabling remote code execution if untrusted input reaches this call.",
+                    "critical",
+                    0.95,
+                    stripped,
+                    "security",
+                    "Use `ast.literal_eval()` / `JSON.parse()` for data parsing or an explicit allowlist dispatch map.",
+                    "code_injection",
+                )
+            elif re.search(r"\bnew\s+Function\s*\(", stripped):
+                emit(
+                    fp,
+                    ln,
+                    "Dynamic code execution via eval()/new Function()",
+                    "Added diff line invokes `new Function()`, executing dynamic JavaScript strings that enable code injection.",
+                    "critical",
+                    0.93,
+                    stripped,
+                    "security",
+                    "Replace with safe JSON parsing or an explicit allowlist handler map.",
+                    "code_injection",
+                )
+
+            # 3. Hardcoded secrets / API keys / tokens
+            has_known_token = bool(_KNOWN_TOKEN_PREFIX_RE.search(stripped))
+            secret_m = _SECRET_ASSIGN_RE.search(stripped)
+            if has_known_token:
+                emit(
+                    fp,
+                    ln,
+                    "Hardcoded secret token or private key in diff",
+                    "Added diff line contains a credential prefix or private key block directly in source code, risking exposure in version control history.",
+                    "critical",
+                    0.96,
+                    stripped,
+                    "security",
+                    "Rotate the exposed credential immediately and load secrets from server-side environment variables or a secret manager.",
+                    "hardcoded_secret",
+                )
+            elif secret_m and not _ENV_REF_RE.search(stripped):
+                val = secret_m.group(1).strip()
+                if not _PLACEHOLDER_SECRET_RE.search(val):
+                    emit(
+                        fp,
+                        ln,
+                        "Hardcoded credential literal in source code",
+                        "Added diff line assigns a literal secret or API key value directly in source code, risking exposure in git history.",
+                        "critical",
+                        0.93,
+                        stripped,
+                        "security",
+                        "Load secrets from environment variables (`os.getenv(...)` / `process.env`) or a secret manager.",
+                        "hardcoded_secret",
+                    )
+
+            # 4. Command injection via subprocess(..., shell=True) or os.system()
+            if re.search(r"\bos\.system\s*\(", stripped):
+                emit(
+                    fp,
+                    ln,
+                    "Unsafe os.system() invokes shell interpreter",
+                    "Added diff line calls `os.system()`, passing a command string through the OS shell and risking command injection.",
+                    "high",
+                    0.92,
+                    stripped,
+                    "security",
+                    "Use `subprocess.run([...], shell=False, check=True)` with an explicit argument list.",
+                    "command_injection",
+                )
+            elif re.search(r"\bshell\s*=\s*True\b", stripped) and re.search(
+                r"\b(?:subprocess|Popen|run|call|check_output|check_call)\b", stripped
+            ):
+                emit(
+                    fp,
+                    ln,
+                    "subprocess invoked with shell=True",
+                    "Added diff line invokes a subprocess with `shell=True`; any dynamic argument can inject arbitrary shell commands.",
+                    "high",
+                    0.92,
+                    stripped,
+                    "security",
+                    "Pass the command and arguments as a list and set `shell=False`.",
+                    "command_injection",
+                )
+
+            # 5. Unsafe deserialization (yaml.load without SafeLoader, pickle/marshal)
+            if re.search(r"\byaml\.load\s*\(", stripped) and not re.search(r"SafeLoader|CSafeLoader", stripped):
+                emit(
+                    fp,
+                    ln,
+                    "Unsafe yaml.load() without SafeLoader",
+                    "Added diff line calls `yaml.load()` without `SafeLoader`, allowing arbitrary object deserialization from untrusted YAML.",
+                    "high",
+                    0.93,
+                    stripped,
+                    "security",
+                    "Replace `yaml.load(...)` with `yaml.safe_load(...)` (or pass `Loader=yaml.SafeLoader`).",
+                    "unsafe_deserialization",
+                )
+            elif re.search(r"\b(?:pickle|marshal)\.loads?\s*\(", stripped):
+                emit(
+                    fp,
+                    ln,
+                    "Unsafe binary deserialization via pickle/marshal",
+                    "Added diff line deserializes untrusted data using `pickle`/`marshal`, which can execute arbitrary code during loading.",
+                    "high",
+                    0.91,
+                    stripped,
+                    "security",
+                    "Use a safe data serialization format such as JSON with schema validation.",
+                    "unsafe_deserialization",
+                )
+
+            # 6. XSS raw HTML sinks (JS/TS/JSX/TSX/HTML)
+            if (
+                "dangerouslySetInnerHTML" in stripped
+                or re.search(r"\.(?:innerHTML|outerHTML)\s*=", stripped)
+                or re.search(r"\bdocument\.write\s*\(", stripped)
+            ) and not re.search(r"\b(?:DOMPurify\.sanitize|bleach\.clean|escapeHtml|sanitizeHtml)\b", stripped):
+                emit(
+                    fp,
+                    ln,
+                    "Potential XSS via raw HTML injection sink",
+                    "Added diff line writes raw HTML directly into the DOM, bypassing escaping and enabling cross-site scripting if unsanitized.",
+                    "high",
+                    0.87,
+                    stripped,
+                    "security",
+                    "Render escaped text/JSX elements, or sanitize with DOMPurify before inserting HTML.",
+                    "xss_vulnerability",
+                )
+
+            # 7. Bare except: or empty catch {} block
+            if re.match(r"^except\s*:\s*(?:#.*)?$", stripped):
+                emit(
+                    fp,
+                    ln,
+                    "Bare except clause suppresses system exits",
+                    "Added diff line uses an untyped `except:` that catches KeyboardInterrupt, SystemExit, and unexpected programming errors.",
+                    "medium",
+                    0.88,
+                    stripped,
+                    "reliability",
+                    "Catch a specific exception class (e.g., `except ValueError as exc:`) and log or re-raise unexpected errors.",
+                    "exception_handling",
+                )
+            elif re.search(r"\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}", stripped):
+                emit(
+                    fp,
+                    ln,
+                    "Empty catch block silently swallows error",
+                    "Added diff line discards exceptions inside an empty `catch` block without logging or re-throwing.",
+                    "medium",
+                    0.82,
+                    stripped,
+                    "reliability",
+                    "Log the error with context, return a typed fallback explicitly, or re-throw.",
+                    "exception_handling",
+                )
 
 
 def handle_review_v3(payload: dict[str, Any]) -> dict[str, Any]:
@@ -1071,6 +1416,9 @@ def handle_review_v3(payload: dict[str, Any]) -> dict[str, Any]:
             _analyze_jsts_file_v3(fp, content, cl, raw_findings)
         elif Path(fp).suffix.lower() in {".java", ".go", ".rs", ".c", ".h", ".cpp", ".cc", ".cxx", ".hpp"}:
             _analyze_generic_lang_v3(fp, content, cl, raw_findings)
+
+    # Always scan added (+) lines directly from the unified diff so missing/unindexed files are never skipped.
+    scan_diff_added_lines_v3(diff_text, files, raw_findings)
 
     if strategy in {"graph", "combined"} and graph.get("edges"):
         _check_cross_file_contracts_v3(files, changed_map, chunks, graph, retrieved_ids, raw_findings)
@@ -1153,13 +1501,20 @@ def _apply_v3_patch_rule(file_path: str, original: str, finding: dict[str, Any])
             new_lines[target_line - 1] = src.replace("shell=True", "shell=False", 1)
             applied_rule = "disable_shell_true"
             explanation = "Disabled shell execution (shell=False)."
-        elif defect_type in {"sql_injection", "security_vulnerability"} and "execute(" in src and 'f"' in src:
+        elif defect_type in {"sql_injection", "security_vulnerability"} and "execute(" in src and ('f"' in src or "f'" in src):
             updated = re.sub(
-                r'execute\(\s*f"([^"]*?)\{(\w+)\}([^"]*?)"\s*\)',
+                r'execute\(\s*f"([^"]*?)\'?\{(\w+)\}\'?([^"]*?)"\s*\)',
                 r'execute("\1?\3", (\2,))',
                 src,
                 count=1,
             )
+            if updated == src:
+                updated = re.sub(
+                    r"execute\(\s*f'([^']*?)\"?\{(\w+)\}\"?([^']*?)'\s*\)",
+                    r"execute('\1?\3', (\2,))",
+                    src,
+                    count=1,
+                )
             if updated != src:
                 new_lines[target_line - 1] = updated
                 applied_rule = "parameterize_sql_query"

@@ -40,11 +40,11 @@ const NAV_ITEMS: Array<{
   {id: 'reviews', label: 'Code Reviews', icon: SearchCode},
   {id: 'pull-requests', label: 'Pull Requests', icon: GitPullRequest},
   {id: 'findings', label: 'Findings', icon: FileWarning},
-  {id: 'patches', label: 'Patch Testing', icon: Wrench},
+  {id: 'patches', label: 'Patches', icon: Wrench},
   {id: 'models', label: 'AI Model', icon: Bot},
   {id: 'datasets', label: 'Datasets', icon: Database},
   {id: 'evaluation', label: 'Evaluation', icon: BarChart3},
-  {id: 'activity', label: 'Activity Logs', icon: Activity},
+  {id: 'activity', label: 'Activity', icon: Activity},
   {id: 'settings', label: 'Settings', icon: Settings},
 ];
 
@@ -53,6 +53,8 @@ export default function App() {
   const [activeNav, setActiveNav] = useState<NavSection>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [status, setStatus] = useState<InfraStatus | null>(null);
+  const [dataVersion, setDataVersion] = useState(0);
+  const bumpDataVersion = () => setDataVersion((v) => v + 1);
 
   useEffect(() => {
     apiFetch<InfraStatus>('/api/status')
@@ -78,30 +80,35 @@ export default function App() {
   const activeMeta = NAV_ITEMS.find((i) => i.id === activeNav) || NAV_ITEMS[0];
 
   return (
-    <div className="min-h-screen flex bg-[#090D16] text-slate-100">
+    <div className="min-h-screen flex bg-[#F5F9FF] text-[#0B1220]">
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/60 lg:hidden"
+          className="fixed inset-0 z-30 bg-[#0B1220]/30 backdrop-blur-[1px] lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* 11-Item Dark-First Sidebar */}
+      {/* White + Neon Blue Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-60 shrink-0 bg-[#0C121D] border-r border-slate-800 flex flex-col justify-between transition-transform duration-200 lg:translate-x-0 ${
-          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-60 shrink-0 bg-white border-r border-[#DCE8FA] flex flex-col justify-between transition-transform duration-200 lg:translate-x-0 ${
+          mobileMenuOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full'
         }`}
       >
         <div className="overflow-y-auto">
-          <div className="h-14 px-5 border-b border-slate-800 flex items-center justify-between">
-            <span className="font-semibold text-[15px] tracking-tight text-white whitespace-nowrap shrink-0">
+          <div className="h-14 px-5 border-b border-[#E6EFFC] flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setActiveNav('overview')}
+              className="font-semibold text-[16px] tracking-tight text-[#0B1220] whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-2"
+            >
+              <span className="w-2.5 h-2.5 rounded-sm bg-gradient-to-br from-[#0066FF] to-[#00B4FF] shadow-[0_0_10px_rgba(0,140,255,0.65)]" aria-hidden="true" />
               CodeSarthi
-            </span>
+            </button>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="lg:hidden p-1 text-slate-400 hover:text-white cursor-pointer"
+              className="lg:hidden p-1 text-slate-500 hover:text-[#0066FF] cursor-pointer"
               aria-label="Close menu"
             >
               <X className="w-4 h-4" />
@@ -120,13 +127,13 @@ export default function App() {
                     setActiveNav(item.id);
                     setMobileMenuOpen(false);
                   }}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-[13px] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-[13.5px] rounded-lg whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-blue-600/15 text-blue-400 font-medium'
-                      : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
+                      ? 'bg-[#EBF3FF] text-[#0055E6] font-semibold shadow-[inset_0_0_0_1px_rgba(0,102,255,0.18)]'
+                      : 'text-slate-600 hover:bg-[#F3F8FF] hover:text-[#0B1220]'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-blue-400' : 'text-slate-500'}`} />
+                  <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#0066FF]' : 'text-slate-400'}`} />
                   {item.label}
                 </button>
               );
@@ -134,15 +141,15 @@ export default function App() {
           </nav>
         </div>
 
-        <div className="p-4 border-t border-slate-800 space-y-2.5">
+        <div className="p-4 border-t border-[#E6EFFC] space-y-2.5">
           <div className="text-xs">
-            <div className="font-medium text-slate-200 truncate">{user.fullName}</div>
+            <div className="font-semibold text-[#0B1220] truncate">{user.fullName}</div>
             <div className="text-slate-500 truncate">{user.email}</div>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs text-slate-300 bg-[#151D2E] border border-slate-700 hover:bg-slate-800 rounded-md cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-[#DCE8FA] hover:border-[#0066FF]/50 hover:text-[#0066FF] rounded-lg cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -150,41 +157,48 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Main Area */}
+      {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-20 h-14 bg-[#0C121D]/95 backdrop-blur border-b border-slate-800 px-5 lg:px-7 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-20 h-14 bg-white/90 backdrop-blur-md border-b border-[#DCE8FA] px-5 lg:px-8 flex items-center justify-between gap-8">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-1.5 -ml-1.5 text-slate-400 hover:text-white cursor-pointer"
+              className="lg:hidden p-1.5 -ml-1.5 text-slate-500 hover:text-[#0066FF] cursor-pointer"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 text-sm min-w-0">
-              <span className="text-slate-500 whitespace-nowrap">CodeSarthi</span>
-              <span className="text-slate-700">/</span>
-              <span className="font-medium text-white truncate">{activeMeta.label}</span>
+              <span className="text-slate-400 whitespace-nowrap">CodeSarthi</span>
+              <span className="text-slate-300">/</span>
+              <span className="font-semibold text-[#0B1220] truncate">{activeMeta.label}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-xs text-slate-400 shrink-0">
-            <span className="hidden sm:inline whitespace-nowrap">
-              GitHub: {status?.githubTokenConfigured ? 'token connected' : 'public API mode'}
-            </span>
-            <span className="hidden md:inline whitespace-nowrap">
-              Model: {status?.vllmConfigured ? 'vLLM connected' : 'dev AST engine'}
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={() => setActiveNav(activeNav === 'pull-requests' ? 'repositories' : 'pull-requests')}
+            className="neon-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {activeNav === 'pull-requests' ? 'Repositories' : 'Review PR'}
+          </button>
         </header>
 
-        <main className="flex-1 p-5 lg:p-7 max-w-[1400px] w-full mx-auto">
-          {activeNav === 'overview' && <OverviewPage onNavigate={setActiveNav} />}
+        <main className="flex-1 p-5 lg:p-8 max-w-[1380px] w-full mx-auto">
+          {activeNav === 'overview' && <OverviewPage onNavigate={setActiveNav} refreshKey={dataVersion} />}
           {activeNav === 'repositories' && <RepositoriesPage />}
-          {activeNav === 'reviews' && <CodeReviewsPage />}
-          {activeNav === 'pull-requests' && <PullRequestsPage onReviewCompleted={setActiveNav} />}
-          {activeNav === 'findings' && <FindingsPage onPatchCreated={setActiveNav} />}
+          {activeNav === 'reviews' && <CodeReviewsPage refreshKey={dataVersion} />}
+          {activeNav === 'pull-requests' && (
+            <PullRequestsPage onReviewCompleted={setActiveNav} onDataChanged={bumpDataVersion} />
+          )}
+          {activeNav === 'findings' && (
+            <FindingsPage
+              onPatchCreated={setActiveNav}
+              refreshKey={dataVersion}
+              onDataChanged={bumpDataVersion}
+            />
+          )}
           {activeNav === 'patches' && <PatchTestingPage status={status} />}
           {activeNav === 'models' && <AiModelPage />}
           {activeNav === 'datasets' && <DatasetsPage />}

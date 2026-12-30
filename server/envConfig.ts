@@ -21,6 +21,11 @@ export interface EnvConfig {
   faissIndexDir: string;
   databaseConfigured: boolean;
   databaseIsSupabase: boolean;
+  supabaseUrlConfigured: boolean;
+  supabaseAnonKeyConfigured: boolean;
+  supabaseServiceKeyConfigured: boolean;
+  supabaseStorageBucket: string;
+  supabaseConfigured: boolean;
   redisConfigured: boolean;
   redisIsUpstash: boolean;
   githubTokenConfigured: boolean;
@@ -92,6 +97,19 @@ export function getEnvConfig(): EnvConfig {
   }
 
   const dbUrl = (process.env.DATABASE_URL || '').trim();
+  const supabaseUrl = (process.env.SUPABASE_URL || '').trim();
+  const supabaseAnonKey = (process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || '').trim();
+  const supabaseServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || '').trim();
+  const supabaseStorageBucket = (process.env.SUPABASE_STORAGE_BUCKET || 'codesarthi-artifacts').trim() || 'codesarthi-artifacts';
+  const supabaseUrlConfigured = Boolean(supabaseUrl);
+  const supabaseAnonKeyConfigured = Boolean(supabaseAnonKey);
+  const supabaseServiceKeyConfigured = Boolean(supabaseServiceKey);
+  const supabaseConfigured = supabaseUrlConfigured && supabaseServiceKeyConfigured;
+  if (supabaseUrlConfigured && !supabaseServiceKeyConfigured && supabaseAnonKeyConfigured) {
+    warnings.push(
+      'SUPABASE_URL and a publishable/anon key are set, but SUPABASE_SERVICE_ROLE_KEY is missing; server-side schema sync and private storage remain disabled until a secret key is configured.'
+    );
+  }
   const redisUrl = (process.env.REDIS_URL || '').trim();
   const faissIndexDir = process.env.FAISS_INDEX_DIR?.trim()
     ? path.resolve(process.cwd(), process.env.FAISS_INDEX_DIR.trim())
@@ -113,8 +131,13 @@ export function getEnvConfig(): EnvConfig {
     vllmConfigured,
     vllmModel,
     faissIndexDir,
-    databaseConfigured: Boolean(dbUrl),
-    databaseIsSupabase: dbUrl.includes('supabase.co') || dbUrl.includes('supabase.com'),
+    databaseConfigured: Boolean(dbUrl) || supabaseConfigured,
+    databaseIsSupabase: dbUrl.includes('supabase.co') || dbUrl.includes('supabase.com') || supabaseUrlConfigured,
+    supabaseUrlConfigured,
+    supabaseAnonKeyConfigured,
+    supabaseServiceKeyConfigured,
+    supabaseStorageBucket,
+    supabaseConfigured,
     redisConfigured: Boolean(redisUrl),
     redisIsUpstash: redisUrl.includes('upstash.io'),
     githubTokenConfigured: Boolean(process.env.GITHUB_TOKEN?.trim()),

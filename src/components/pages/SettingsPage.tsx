@@ -9,6 +9,10 @@ interface SettingsPageProps {
   onUserUpdated: (user: AuthUser) => void;
 }
 
+type StatusWithSupabase = InfraStatus & {
+  supabase?: {configured?: boolean; mode?: string};
+};
+
 export function SettingsPage({user, status, onUserUpdated}: SettingsPageProps) {
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [ignoredText, setIgnoredText] = useState('');
@@ -39,7 +43,7 @@ export function SettingsPage({user, status, onUserUpdated}: SettingsPageProps) {
         }),
       });
       setSettings(res.settings);
-      setMessage('Review and sandbox settings saved.');
+      setMessage('Settings saved.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save settings.');
     }
@@ -61,61 +65,77 @@ export function SettingsPage({user, status, onUserUpdated}: SettingsPageProps) {
     }
   };
 
-  const infraRows = status
+  const supa = (status as StatusWithSupabase | null)?.supabase;
+  const integrationRows = status
     ? [
-        {label: 'Python 3.11 AST Engine', ok: status.pythonEngineAvailable, text: status.pythonEngineAvailable ? 'configured' : 'not available'},
-        {label: 'Ruff Static Analyzer', ok: status.ruffAvailable, text: status.ruffAvailable ? 'configured' : 'not available'},
-        {label: 'Bandit Security Scanner', ok: status.banditAvailable, text: status.banditAvailable ? 'configured' : 'not available'},
-        {label: 'Docker Sandbox Daemon (local dev)', ok: status.dockerAvailable, text: status.dockerAvailable ? 'configured' : 'not available'},
-        {label: 'GitHub Access Token (server)', ok: status.githubTokenConfigured, text: status.githubTokenConfigured ? 'configured' : 'not set (optional)'},
-        {label: 'GitHub Webhook Secret (server)', ok: status.githubWebhookSecretConfigured, text: status.githubWebhookSecretConfigured ? 'configured' : 'not set (optional)'},
-        {label: `Model Provider (${status.hfBaseModel})`, ok: true, text: status.modelProvider},
-        {label: 'Local QLoRA Adapter (CODESARTHI_ADAPTER_PATH)', ok: status.adapterConfigured, text: status.adapterConfigured ? 'attached' : 'not attached (optional)'},
-        {label: 'Hugging Face Token (private repos)', ok: status.hfTokenConfigured, text: status.hfTokenConfigured ? 'configured' : 'not set (optional)'},
-        {label: `Optional vLLM Endpoint (${status.vllmModel})`, ok: status.vllmConfigured, text: status.vllmConfigured ? 'configured' : 'disabled (optional)'},
-        {label: `FAISS Local Vector Store (${status.faissIndexDir})`, ok: status.faissConfigured, text: status.faissConfigured ? 'configured' : 'not available'},
-        {label: 'faiss-cpu Python Package', ok: status.faissAvailable, text: status.faissAvailable ? 'installed' : 'dense-cosine fallback'},
-        {label: 'NetworkX Python Package', ok: status.networkxAvailable, text: status.networkxAvailable ? 'installed' : 'not available'},
-        {label: 'Tree-sitter Python Bindings', ok: status.treeSitterAvailable, text: status.treeSitterAvailable ? 'installed' : 'not available'},
         {
-          label: status.databaseIsSupabase ? 'Supabase PostgreSQL (DATABASE_URL)' : 'Supabase / PostgreSQL DATABASE_URL',
-          ok: status.postgresConfigured,
-          text: status.postgresConfigured ? (status.databaseIsSupabase ? 'supabase connected' : 'configured') : 'optional (local JSON active)',
+          label: 'GitHub API',
+          ok: status.githubTokenConfigured,
+          text: status.githubTokenConfigured ? 'Connected' : 'Not set',
         },
         {
-          label: status.redisIsUpstash ? 'Upstash Redis (REDIS_URL)' : 'Upstash / Redis REDIS_URL (optional)',
-          ok: status.redisConfigured,
-          text: status.redisConfigured ? (status.redisIsUpstash ? 'upstash connected' : 'configured') : 'disabled (optional)',
+          label: 'Webhook Secret',
+          ok: status.githubWebhookSecretConfigured,
+          text: status.githubWebhookSecretConfigured ? 'Configured' : 'Not set',
+        },
+        {
+          label: 'Model Provider',
+          ok: status.adapterConfigured || status.vllmConfigured,
+          text: status.vllmConfigured
+            ? 'vLLM'
+            : status.adapterConfigured
+            ? 'QLoRA Adapter'
+            : 'AST Engine',
+        },
+        {
+          label: 'Supabase Storage',
+          ok: Boolean(supa?.configured || status.databaseIsSupabase),
+          text: supa?.configured
+            ? 'Connected'
+            : supa?.mode === 'not_configured'
+            ? 'Not configured'
+            : status.databaseIsSupabase
+            ? 'Connected'
+            : 'Local JSON',
+        },
+        {
+          label: 'Vector Index',
+          ok: status.faissConfigured,
+          text: status.faissConfigured ? 'Ready' : 'Unavailable',
+        },
+        {
+          label: 'Docker Sandbox',
+          ok: status.dockerAvailable,
+          text: status.dockerAvailable ? 'Available' : 'Unavailable',
         },
       ]
     : [];
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#DCE8FA] pb-5">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Settings & Deployment</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Configure review thresholds, ignored folders, sandbox limits, account profile, and
-            inspect live server integration availability.
+          <h1 className="text-2xl font-semibold tracking-tight text-[#0B1220]">Settings</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Configure review defaults, sandbox limits, and account details.
           </p>
         </div>
         <a
           href="/api/repo/download"
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-md whitespace-nowrap shrink-0"
+          className="neon-btn inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg whitespace-nowrap shrink-0"
         >
           <Download className="w-3.5 h-3.5" />
-          Download Full Source ZIP
+          Download Source ZIP
         </a>
       </div>
 
       {message && (
-        <div className="p-3 rounded-lg bg-emerald-950/40 border border-emerald-800/60 text-xs text-emerald-300">
+        <div className="p-3 rounded-lg bg-[#EBF3FF] border border-[#BFD8FF] text-xs text-[#004ECC]">
           {message}
         </div>
       )}
       {error && (
-        <div className="p-3 rounded-lg bg-rose-950/40 border border-rose-800/60 text-xs text-rose-300">
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
           {error}
         </div>
       )}
@@ -123,12 +143,12 @@ export function SettingsPage({user, status, onUserUpdated}: SettingsPageProps) {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <div className="xl:col-span-7 space-y-5">
           {settings && (
-            <form onSubmit={handleSaveSettings} className="bg-[#0F1623] border border-slate-800 rounded-lg p-5 space-y-4">
-              <h2 className="text-sm font-semibold text-white">Review & Sandbox Defaults</h2>
+            <form onSubmit={handleSaveSettings} className="surface-card p-5 space-y-4">
+              <h2 className="text-sm font-semibold text-[#0B1220]">Review & Sandbox Defaults</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <label className="block text-slate-400 mb-1">
-                    Min confidence: <span className="font-mono text-white">{settings.minConfidence.toFixed(2)}</span>
+                  <label className="block text-slate-600 mb-1">
+                    Min confidence: <span className="font-mono font-semibold text-[#0B1220]">{settings.minConfidence.toFixed(2)}</span>
                   </label>
                   <input
                     type="range"
@@ -137,15 +157,15 @@ export function SettingsPage({user, status, onUserUpdated}: SettingsPageProps) {
                     step={0.05}
                     value={settings.minConfidence}
                     onChange={(e) => setSettings({...settings, minConfidence: Number(e.target.value)})}
-                    className="w-full accent-blue-500"
+                    className="w-full accent-[#0066FF]"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">Minimum severity</label>
+                  <label className="block text-slate-600 mb-1">Minimum severity</label>
                   <select
                     value={settings.minSeverity}
                     onChange={(e) => setSettings({...settings, minSeverity: e.target.value as Severity})}
-                    className="w-full px-3 py-2 bg-[#090D16] border border-slate-700 rounded-md text-slate-100"
+                    className="w-full px-3 py-2 bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] focus:outline-none focus:bg-white focus:border-[#0066FF]"
                   >
                     <option value="low">low</option>
                     <option value="medium">medium</option>
@@ -154,11 +174,11 @@ export function SettingsPage({user, status, onUserUpdated}: SettingsPageProps) {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">Default retrieval strategy</label>
+                  <label className="block text-slate-600 mb-1">Default retrieval strategy</label>
                   <select
                     value={settings.defaultStrategy}
                     onChange={(e) => setSettings({...settings, defaultStrategy: e.target.value as RetrievalStrategy})}
-                    className="w-full px-3 py-2 bg-[#090D16] border border-slate-700 rounded-md text-slate-100"
+                    className="w-full px-3 py-2 bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] focus:outline-none focus:bg-white focus:border-[#0066FF]"
                   >
                     <option value="graph">graph</option>
                     <option value="similarity">similarity</option>
@@ -167,115 +187,108 @@ export function SettingsPage({user, status, onUserUpdated}: SettingsPageProps) {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">Token budget</label>
+                  <label className="block text-slate-600 mb-1">Token budget</label>
                   <input
                     type="number"
                     min={512}
                     max={16384}
                     value={settings.maxTokens}
                     onChange={(e) => setSettings({...settings, maxTokens: Number(e.target.value)})}
-                    className="w-full px-3 py-2 bg-[#090D16] border border-slate-700 rounded-md text-slate-100 tabular-nums"
+                    className="w-full px-3 py-2 bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] tabular-nums focus:outline-none focus:bg-white focus:border-[#0066FF]"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-slate-400 mb-1">Ignored folders (comma-separated)</label>
+                  <label className="block text-slate-600 mb-1">Ignored folders</label>
                   <input
                     type="text"
                     value={ignoredText}
                     onChange={(e) => setIgnoredText(e.target.value)}
-                    className="w-full px-3 py-2 font-mono bg-[#090D16] border border-slate-700 rounded-md text-slate-100"
+                    className="w-full px-3 py-2 font-mono bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] focus:outline-none focus:bg-white focus:border-[#0066FF]"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">Sandbox timeout (seconds)</label>
+                  <label className="block text-slate-600 mb-1">Sandbox timeout (s)</label>
                   <input
                     type="number"
                     min={5}
                     max={300}
                     value={settings.sandboxTimeoutSeconds}
                     onChange={(e) => setSettings({...settings, sandboxTimeoutSeconds: Number(e.target.value)})}
-                    className="w-full px-3 py-2 bg-[#090D16] border border-slate-700 rounded-md text-slate-100 tabular-nums"
+                    className="w-full px-3 py-2 bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] tabular-nums focus:outline-none focus:bg-white focus:border-[#0066FF]"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">Sandbox memory limit (MB)</label>
+                  <label className="block text-slate-600 mb-1">Sandbox memory (MB)</label>
                   <input
                     type="number"
                     min={128}
                     max={4096}
                     value={settings.sandboxMemoryMb}
                     onChange={(e) => setSettings({...settings, sandboxMemoryMb: Number(e.target.value)})}
-                    className="w-full px-3 py-2 bg-[#090D16] border border-slate-700 rounded-md text-slate-100 tabular-nums"
+                    className="w-full px-3 py-2 bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] tabular-nums focus:outline-none focus:bg-white focus:border-[#0066FF]"
                   />
                 </div>
               </div>
-              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={settings.autoReviewEnabled}
                   onChange={(e) => setSettings({...settings, autoReviewEnabled: e.target.checked})}
-                  className="rounded border-slate-600"
+                  className="rounded border-[#D4E3FA] accent-[#0066FF]"
                 />
-                Automatically trigger review on incoming GitHub PR webhooks
+                Auto-review incoming GitHub PR webhooks
               </label>
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-md cursor-pointer"
+                className="neon-btn px-4 py-2 text-xs font-medium rounded-lg cursor-pointer"
               >
                 Save Settings
               </button>
             </form>
           )}
 
-          <form onSubmit={handleSaveProfile} className="bg-[#0F1623] border border-slate-800 rounded-lg p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-white">Account Profile</h2>
+          <form onSubmit={handleSaveProfile} className="surface-card p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-[#0B1220]">Account</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="block text-slate-400 mb-1">Full name</label>
+                <label className="block text-slate-600 mb-1">Full name</label>
                 <input
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#090D16] border border-slate-700 rounded-md text-slate-100"
+                  className="w-full px-3 py-2 bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] focus:outline-none focus:bg-white focus:border-[#0066FF]"
                 />
               </div>
               <div>
-                <label className="block text-slate-400 mb-1">Email</label>
+                <label className="block text-slate-600 mb-1">Email</label>
                 <input
                   type="text"
                   disabled
                   value={user.email}
-                  className="w-full px-3 py-2 bg-[#0B101B] border border-slate-800 rounded-md text-slate-400"
+                  className="w-full px-3 py-2 bg-[#F1F5FB] border border-[#E6EFFC] rounded-lg text-slate-500"
                 />
               </div>
             </div>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-medium text-slate-200 bg-[#151D2E] border border-slate-700 hover:bg-slate-800 rounded-md cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-[#0B1220] bg-white border border-[#DCE8FA] hover:border-[#0066FF]/50 hover:text-[#0066FF] rounded-lg cursor-pointer"
             >
               Update Profile
             </button>
           </form>
         </div>
 
-        <div className="xl:col-span-5 bg-[#0F1623] border border-slate-800 rounded-lg p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-white">Environment Connections</h2>
-          <p className="text-xs text-slate-400">
-            Live check of external binaries and server-side secrets (values are never exposed to the browser).
-          </p>
-          <div className="divide-y divide-slate-800/70">
-            {infraRows.map((row) => (
-              <div key={row.label} className="py-2.5 flex items-center justify-between text-xs gap-2">
-                <span className="text-slate-300">{row.label}</span>
-                <span className={`font-mono ${row.ok ? 'text-emerald-400' : 'text-slate-500'}`}>
+        <div className="xl:col-span-5 surface-card p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-[#0B1220]">Integrations</h2>
+          <div className="divide-y divide-[#EEF4FD]">
+            {integrationRows.map((row) => (
+              <div key={row.label} className="py-3 flex items-center justify-between text-xs gap-2">
+                <span className="text-slate-700 font-medium">{row.label}</span>
+                <span className={`font-medium ${row.ok ? 'text-emerald-700' : 'text-slate-500'}`}>
                   {row.text}
                 </span>
               </div>
             ))}
-          </div>
-          <div className="pt-2 border-t border-slate-800 text-[11px] text-slate-500 space-y-1">
-            <div>Production deployment files included in the ZIP download:</div>
-            <div className="font-mono text-slate-400">backend/app/models/schema.py · infrastructure/docker-compose.yml</div>
           </div>
         </div>
       </div>

@@ -22,32 +22,32 @@ import type {
 import {CodeViewer} from '../CodeViewer';
 
 function statusColorClass(status: RepositorySummary['indexingStatus']): string {
-  if (status === 'indexed') return 'text-emerald-400';
-  if (status === 'partial') return 'text-amber-300';
-  if (status === 'error') return 'text-rose-400';
-  return 'text-cyan-300';
+  if (status === 'indexed') return 'text-emerald-700';
+  if (status === 'partial') return 'text-amber-700';
+  if (status === 'error') return 'text-rose-600';
+  return 'text-[#0066FF]';
 }
 
 function skipReasonLabel(reason: string): string {
   switch (reason) {
     case 'ignored_dir':
-      return 'Ignored directories (.git, node_modules, build, dist, venv...)';
+      return 'Ignored directories';
     case 'unsupported_language':
-      return 'Non-AST / unsupported extensions';
+      return 'Unsupported extensions';
     case 'binary_file':
-      return 'Binary files (images, PDFs, fonts, archives)';
+      return 'Binary files';
     case 'ignored_lockfile':
       return 'Dependency lockfiles';
     case 'ignored_minified':
-      return 'Minified bundles / sourcemaps';
+      return 'Minified bundles';
     case 'sensitive_file':
-      return 'Sensitive env/key files (.env, .pem, .key)';
+      return 'Sensitive files';
     case 'too_large':
-      return 'Exceeded single-file size limit';
+      return 'Oversized files';
     case 'fetch_failed':
-      return 'Failed to fetch from GitHub';
+      return 'Fetch errors';
     case 'limit_exceeded':
-      return 'Exceeded max source file cap';
+      return 'File cap reached';
     default:
       return reason;
   }
@@ -72,18 +72,15 @@ export function RepositoriesPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Interactive graph state
   const [edgeFilter, setEdgeFilter] = useState<'calls' | 'imports' | 'all'>('calls');
   const [graphSearch, setGraphSearch] = useState('');
   const [showAllNodes, setShowAllNodes] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
-  // Diagnostics disclosure
   const [showSkippedDetails, setShowSkippedDetails] = useState(false);
   const [showErrorDetails, setShowErrorDetails] = useState(false);
   const sourceViewerRef = useRef<HTMLDivElement | null>(null);
 
-  // Semantic vector + graph-neighbor search state
   const [vectorQuery, setVectorQuery] = useState('');
   const [vectorSearching, setVectorSearching] = useState(false);
   const [vectorError, setVectorError] = useState<string | null>(null);
@@ -190,7 +187,6 @@ def handle_invoice_paid(event: dict) -> dict:
       });
   }, [selectedId, activeFilePath]);
 
-  // Poll live progress while re-indexing selected repository
   useEffect(() => {
     if (!busy || !selectedId) return;
     let cancelled = false;
@@ -226,7 +222,6 @@ def handle_invoice_paid(event: dict) -> dict:
     [graphEdges]
   );
 
-  // Interactive graph layout (filterable, searchable, clickable — no silent 14-node cutoff)
   const layout = useMemo(() => {
     const q = graphSearch.trim().toLowerCase();
     const baseNodes =
@@ -245,7 +240,6 @@ def handle_invoice_paid(event: dict) -> dict:
         )
       : baseNodes;
 
-    // Sort connected nodes first so meaningful call/import links are immediately visible
     const degree = new Map<string, number>();
     for (const e of activeEdgesAll) {
       degree.set(e.source, (degree.get(e.source) || 0) + 1);
@@ -334,7 +328,7 @@ def handle_invoice_paid(event: dict) -> dict:
       setVectorResults(res);
     } catch (err) {
       setVectorResults(null);
-      setVectorError(err instanceof Error ? err.message : 'Semantic search failed.');
+      setVectorError(err instanceof Error ? err.message : 'Search failed.');
     } finally {
       setVectorSearching(false);
     }
@@ -351,9 +345,7 @@ def handle_invoice_paid(event: dict) -> dict:
         indexSummary: {durationMs: number; updatedFiles: number; failedFiles: number; status: string};
       }>('/api/repositories', {method: 'POST', body: JSON.stringify({sourceType: 'workspace'})});
       setMessage(
-        `${res.indexSummary.status === 'partial' ? 'Partially indexed' : 'Indexed'} ${res.repository.fullName} (${
-          res.repository.stats.parsedFilesCount ?? res.indexSummary.updatedFiles
-        } supported files parsed in ${res.indexSummary.durationMs}ms).`
+        `Indexed ${res.repository.fullName} (${res.repository.stats.parsedFilesCount ?? res.indexSummary.updatedFiles} files in ${res.indexSummary.durationMs}ms).`
       );
       await refreshList(res.repository.id);
       await loadRepoArtifacts(res.repository.id);
@@ -374,7 +366,7 @@ def handle_invoice_paid(event: dict) -> dict:
       repositoryId: 'pending',
       active: true,
       stage: 'discovering',
-      message: `Discovering and fetching complete repository archive for ${githubInput.trim()}...`,
+      message: `Fetching ${githubInput.trim()}...`,
       discovered: 0,
       fetched: 0,
       parsed: 0,
@@ -393,13 +385,7 @@ def handle_invoice_paid(event: dict) -> dict:
       });
       setGithubInput('');
       setMessage(
-        `${res.indexSummary.status === 'partial' ? 'Partially indexed' : 'Connected and indexed'} ${
-          res.repository.fullName
-        }: ${res.repository.stats.parsedFilesCount ?? res.repository.stats.totalFiles}/${
-          res.repository.stats.supportedFilesCount ?? res.repository.stats.totalFiles
-        } supported files parsed (${res.repository.stats.totalFilesDiscovered ?? res.repository.stats.totalFiles} discovered, ${
-          res.repository.stats.graphEdges
-        } verified edges).`
+        `Indexed ${res.repository.fullName} (${res.repository.stats.parsedFilesCount ?? res.repository.stats.totalFiles} files, ${res.repository.stats.graphEdges} edges).`
       );
       await refreshList(res.repository.id);
       await loadRepoArtifacts(res.repository.id);
@@ -422,7 +408,7 @@ def handle_invoice_paid(event: dict) -> dict:
         body: JSON.stringify({
           sourceType: 'custom',
           fullName: customName.trim(),
-          description: 'Custom multi-file Python repository (sample cross-file call graph)',
+          description: 'Custom multi-file Python repository',
           files: {
             'billing.py': customBillingCode,
             'webhook.py': customWebhookCode,
@@ -430,11 +416,11 @@ def handle_invoice_paid(event: dict) -> dict:
         }),
       });
       setShowCustomForm(false);
-      setMessage(`Created and indexed ${res.repository.fullName}.`);
+      setMessage(`Indexed ${res.repository.fullName}.`);
       await refreshList(res.repository.id);
       await loadRepoArtifacts(res.repository.id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create custom repository.');
+      setError(err instanceof Error ? err.message : 'Failed to create repository.');
     } finally {
       setBusy(false);
     }
@@ -450,8 +436,8 @@ def handle_invoice_paid(event: dict) -> dict:
       active: true,
       stage: 'discovering',
       message: forceFull
-        ? `Running full repository re-scan for ${selectedRepo.fullName}...`
-        : `Checking commit changes for ${selectedRepo.fullName}...`,
+        ? `Running full scan on ${selectedRepo.fullName}...`
+        : `Checking changes for ${selectedRepo.fullName}...`,
       discovered: selectedRepo.stats.totalFilesDiscovered || 0,
       fetched: 0,
       parsed: 0,
@@ -474,22 +460,12 @@ def handle_invoice_paid(event: dict) -> dict:
         body: JSON.stringify({forceFull}),
       });
       setMessage(
-        `${
-          res.mode === 'up_to_date'
-            ? 'Already up to date'
-            : res.mode === 'incremental_commit'
-            ? 'Incremental commit refresh complete'
-            : res.mode === 'full'
-            ? 'Full repository scan complete'
-            : 'Incremental hash refresh complete'
-        } in ${res.durationMs}ms · updated=${res.updatedFiles.length}, unchanged=${res.skippedFiles.length}, removed=${
-          res.removedFiles.length
-        }.${res.note ? ` ${res.note}` : ''}`
+        `${res.mode === 'up_to_date' ? 'Up to date' : 'Re-indexed'} in ${res.durationMs}ms · ${res.updatedFiles.length} updated, ${res.removedFiles.length} removed.`
       );
       await refreshList(selectedRepo.id);
       await loadRepoArtifacts(selectedRepo.id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Incremental refresh failed.');
+      setError(err instanceof Error ? err.message : 'Refresh failed.');
     } finally {
       setBusy(false);
       setLiveProgress(null);
@@ -519,12 +495,11 @@ def handle_invoice_paid(event: dict) -> dict:
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-800 pb-5">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#DCE8FA] pb-5">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Repositories & Call Graph</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Connect public/private GitHub repos, index the local <code className="text-cyan-300">codesarthi/</code>{' '}
-            repository, or upload source files to extract AST chunks and verified cross-file dependency edges.
+          <h1 className="text-2xl font-semibold tracking-tight text-[#0B1220]">Repositories</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Connect GitHub repos, explore call graphs, and search indexed symbols.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -532,18 +507,18 @@ def handle_invoice_paid(event: dict) -> dict:
             type="button"
             disabled={busy}
             onClick={handleIndexWorkspace}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-md whitespace-nowrap cursor-pointer disabled:opacity-60"
+            className="neon-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg whitespace-nowrap cursor-pointer disabled:opacity-60"
           >
             <FolderGit2 className="w-3.5 h-3.5" />
-            Index Local codesarthi/
+            Index Workspace
           </button>
           <button
             type="button"
             onClick={() => setShowCustomForm((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-200 bg-[#151D2E] border border-slate-700 hover:bg-slate-800 rounded-md whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#0B1220] bg-white border border-[#DCE8FA] hover:border-[#0066FF]/50 hover:text-[#0066FF] rounded-lg whitespace-nowrap cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            Custom Python Files
+            Custom Files
           </button>
         </div>
       </div>
@@ -551,49 +526,52 @@ def handle_invoice_paid(event: dict) -> dict:
       {/* GitHub Repo Connect Form */}
       <form
         onSubmit={handleConnectGitHub}
-        className="bg-[#0F1623] border border-slate-800 rounded-lg p-4 flex flex-col sm:flex-row gap-3"
+        className="surface-card p-3.5 flex flex-col sm:flex-row gap-2.5"
       >
         <input
           type="text"
           value={githubInput}
           onChange={(e) => setGithubInput(e.target.value)}
-          placeholder="GitHub repository (e.g. tiangolo/fastapi or https://github.com/owner/repo)"
-          className="flex-1 px-3.5 py-2 text-sm bg-[#090D16] border border-slate-700 rounded-md text-slate-100 placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          placeholder="owner/repo or https://github.com/owner/repo"
+          className="flex-1 px-3.5 py-2 text-sm bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0066FF]"
         />
         <button
           type="submit"
           disabled={busy || !githubInput.trim()}
-          className="px-4 py-2 text-xs font-medium text-white bg-violet-600 hover:bg-violet-500 rounded-md whitespace-nowrap cursor-pointer disabled:opacity-50"
+          className="neon-btn px-4 py-2 text-xs font-medium rounded-lg whitespace-nowrap cursor-pointer disabled:opacity-50"
         >
-          Connect & Index GitHub
+          Connect GitHub
         </button>
       </form>
 
       {/* Live Indexing Progress */}
       {busy && liveProgress && (
-        <div className="bg-[#0F1623] border border-blue-800/60 rounded-lg p-4 space-y-2">
+        <div className="surface-card p-4 space-y-2 border-[#BFD8FF] bg-[#F4F9FF]">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-cyan-300 font-medium">{liveProgress.message}</span>
-            <span className="font-mono text-slate-400 tabular-nums">{liveProgress.percent}%</span>
+            <span className="text-[#004ECC] font-medium">{liveProgress.message}</span>
+            <span className="font-mono text-slate-600 tabular-nums">{liveProgress.percent}%</span>
           </div>
-          <div className="h-1.5 w-full rounded bg-slate-800 overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-[#DCE8FA] overflow-hidden">
             <div
-              className="h-full bg-blue-500 transition-all duration-300"
+              className="h-full bg-gradient-to-r from-[#0066FF] to-[#00B4FF] transition-all duration-300"
               style={{width: `${Math.max(8, Math.min(100, liveProgress.percent))}%`}}
             />
           </div>
-          <div className="text-[11px] text-slate-400 tabular-nums font-mono">
-            stage={liveProgress.stage} · discovered={liveProgress.discovered} · fetched={liveProgress.fetched} ·
-            parsed={liveProgress.parsed} · skipped={liveProgress.skipped} · failed={liveProgress.failed}
+          <div className="text-[11px] text-slate-600 tabular-nums">
+            {liveProgress.parsed} parsed · {liveProgress.skipped} skipped · {liveProgress.failed} failed
           </div>
         </div>
       )}
 
       {showCustomForm && (
-        <form onSubmit={handleCreateCustom} className="bg-[#0F1623] border border-slate-800 rounded-lg p-5 space-y-4">
+        <form onSubmit={handleCreateCustom} className="surface-card p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-white">Create custom multi-file Python repository (sample editable fixture)</h2>
-            <button type="button" onClick={() => setShowCustomForm(false)} className="text-xs text-slate-400 hover:text-white cursor-pointer">
+            <h2 className="text-sm font-semibold text-[#0B1220]">Add custom Python files</h2>
+            <button
+              type="button"
+              onClick={() => setShowCustomForm(false)}
+              className="text-xs text-slate-500 hover:text-[#0B1220] cursor-pointer"
+            >
               Cancel
             </button>
           </div>
@@ -602,64 +580,63 @@ def handle_invoice_paid(event: dict) -> dict:
             value={customName}
             onChange={(e) => setCustomName(e.target.value)}
             required
-            className="w-full sm:w-80 px-3 py-2 text-sm bg-[#090D16] border border-slate-700 rounded-md text-slate-100"
+            className="w-full sm:w-80 px-3 py-2 text-sm bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] focus:outline-none focus:bg-white focus:border-[#0066FF]"
           />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div>
-              <label className="block font-mono text-xs text-slate-400 mb-1">billing.py</label>
+              <label className="block font-mono text-xs text-slate-600 mb-1">billing.py</label>
               <textarea
                 rows={6}
                 value={customBillingCode}
                 onChange={(e) => setCustomBillingCode(e.target.value)}
-                className="w-full p-3 font-mono text-xs bg-[#090D16] border border-slate-700 rounded-md text-slate-100"
+                className="w-full p-3 font-mono text-xs bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] focus:outline-none focus:bg-white focus:border-[#0066FF]"
               />
             </div>
             <div>
-              <label className="block font-mono text-xs text-slate-400 mb-1">webhook.py</label>
+              <label className="block font-mono text-xs text-slate-600 mb-1">webhook.py</label>
               <textarea
                 rows={6}
                 value={customWebhookCode}
                 onChange={(e) => setCustomWebhookCode(e.target.value)}
-                className="w-full p-3 font-mono text-xs bg-[#090D16] border border-slate-700 rounded-md text-slate-100"
+                className="w-full p-3 font-mono text-xs bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] focus:outline-none focus:bg-white focus:border-[#0066FF]"
               />
             </div>
           </div>
           <button
             type="submit"
             disabled={busy}
-            className="px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-md cursor-pointer disabled:opacity-50"
+            className="neon-btn px-4 py-2 text-xs font-medium rounded-lg cursor-pointer disabled:opacity-50"
           >
-            Parse & Index Repository
+            Index Repository
           </button>
         </form>
       )}
 
       {message && (
-        <div className="p-3 rounded-lg bg-emerald-950/40 border border-emerald-800/60 text-xs text-emerald-300">
+        <div className="p-3 rounded-lg bg-[#EBF3FF] border border-[#BFD8FF] text-xs text-[#004ECC]">
           {message}
         </div>
       )}
       {error && (
-        <div className="p-3 rounded-lg bg-rose-950/40 border border-rose-800/60 text-xs text-rose-300">
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
           {error}
         </div>
       )}
 
       {/* Repository List + Details */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <aside className="lg:col-span-4 bg-[#0F1623] border border-slate-800 rounded-lg overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-800 text-xs font-medium text-slate-300">
-            Indexed repositories ({repos.length})
+        <aside className="lg:col-span-4 surface-card overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#E6EFFC] text-xs font-semibold text-[#0B1220]">
+            Repositories ({repos.length})
           </div>
           {loading ? (
-            <div className="p-4 text-xs text-slate-500">Loading repositories...</div>
+            <div className="p-4 text-xs text-slate-500">Loading...</div>
           ) : repos.length === 0 ? (
-            <div className="p-5 text-xs text-slate-400">
-              No repositories yet. Index the local <code className="text-cyan-300">codesarthi/</code>{' '}
-              codebase or connect a GitHub repository above.
+            <div className="p-5 text-xs text-slate-500">
+              No repositories indexed yet.
             </div>
           ) : (
-            <div className="divide-y divide-slate-800/70">
+            <div className="divide-y divide-[#EEF4FD]">
               {repos.map((repo) => {
                 const active = repo.id === selectedId;
                 return (
@@ -668,17 +645,17 @@ def handle_invoice_paid(event: dict) -> dict:
                     type="button"
                     onClick={() => setSelectedId(repo.id)}
                     className={`w-full text-left px-4 py-3 transition-colors cursor-pointer ${
-                      active ? 'bg-blue-950/40 text-white' : 'hover:bg-slate-800/40 text-slate-300'
+                      active ? 'bg-[#EBF3FF] text-[#0055E6]' : 'hover:bg-[#F5F9FF] text-[#0B1220]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-medium truncate">{repo.fullName}</span>
-                      <span className={`text-[10px] font-mono shrink-0 ${statusColorClass(repo.indexingStatus)}`}>
+                      <span className="font-mono text-xs font-semibold truncate">{repo.fullName}</span>
+                      <span className={`text-[11px] font-medium shrink-0 ${statusColorClass(repo.indexingStatus)}`}>
                         {repo.indexingStatus}
                       </span>
                     </div>
                     <div className="mt-1 text-[11px] text-slate-500 tabular-nums">
-                      {repo.sourceType} · {repo.stats.parsedFilesCount ?? repo.stats.totalFiles} parsed ·{' '}
+                      {repo.stats.parsedFilesCount ?? repo.stats.totalFiles} files ·{' '}
                       {repo.stats.totalFunctions} funcs · {repo.stats.graphEdges} edges
                     </div>
                   </button>
@@ -691,28 +668,33 @@ def handle_invoice_paid(event: dict) -> dict:
         <section className="lg:col-span-8 space-y-5 min-w-0">
           {selectedRepo ? (
             <>
-              <div className="bg-[#0F1623] border border-slate-800 rounded-lg p-5 space-y-4">
+              <div className="surface-card p-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h2 className="font-mono text-base font-semibold text-white">{selectedRepo.fullName}</h2>
-                    <p className="mt-1 text-xs text-slate-400">{selectedRepo.description || 'Indexed source repository'}</p>
+                  <div className="min-w-0">
+                    <h2 className="font-mono text-base font-semibold text-[#0B1220] truncate">{selectedRepo.fullName}</h2>
+                    <div className="mt-1 text-xs text-slate-500">
+                      {selectedRepo.defaultBranch}
+                      {selectedRepo.lastCommitSha ? ` · ${selectedRepo.lastCommitSha.slice(0, 7)}` : ''}
+                      {' · '}
+                      <span className={statusColorClass(selectedRepo.indexingStatus)}>{selectedRepo.indexingStatus}</span>
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => handleReindex(false)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-200 bg-[#151D2E] border border-slate-700 hover:bg-slate-800 rounded-md cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0B1220] bg-white border border-[#DCE8FA] hover:border-[#0066FF]/50 hover:text-[#0066FF] rounded-lg cursor-pointer disabled:opacity-50"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} />
-                      Incremental Re-index
+                      Re-index
                     </button>
                     {selectedRepo.sourceType === 'github' && (
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => handleReindex(true)}
-                        className="px-2.5 py-1.5 text-xs font-medium text-slate-300 bg-[#151D2E] border border-slate-700 hover:bg-slate-800 rounded-md cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1.5 text-xs font-medium text-slate-600 bg-white border border-[#DCE8FA] hover:border-[#0066FF]/50 hover:text-[#0066FF] rounded-lg cursor-pointer disabled:opacity-50"
                       >
                         Full Scan
                       </button>
@@ -721,7 +703,7 @@ def handle_invoice_paid(event: dict) -> dict:
                       type="button"
                       disabled={busy}
                       onClick={() => handleDelete(selectedRepo.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-300 bg-rose-950/40 border border-rose-800/50 hover:bg-rose-900/40 rounded-md cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 hover:bg-rose-100 rounded-lg cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Remove
@@ -729,154 +711,94 @@ def handle_invoice_paid(event: dict) -> dict:
                   </div>
                 </div>
 
-                {/* Honest warning banner if partial / truncated / last error */}
                 {(selectedRepo.indexingStatus === 'partial' || selectedRepo.truncated || selectedRepo.lastError) && (
-                  <div className="flex items-start gap-2.5 p-3 rounded-md bg-amber-950/30 border border-amber-800/60 text-xs text-amber-200">
-                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
-                    <div className="space-y-0.5">
-                      <div>
-                        {selectedRepo.lastError
-                          ? `Last refresh error: ${selectedRepo.lastError}`
-                          : selectedRepo.truncated
-                          ? 'Repository index is partial because the file list was truncated or hit a safety limit.'
-                          : `Repository index is partial: ${allErrors.length} file error(s) or oversized file(s) occurred.`}
-                      </div>
+                  <div className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+                    <div>
+                      {selectedRepo.lastError
+                        ? selectedRepo.lastError
+                        : selectedRepo.truncated
+                        ? 'Index is partial — repository exceeded the file cap.'
+                        : `Partial index: ${allErrors.length} file(s) had errors.`}
                     </div>
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-800 text-xs">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[#EEF4FD] text-xs">
                   <div>
-                    <div className="text-slate-500">Discovered files</div>
-                    <div className="mt-0.5 text-base font-semibold tabular-nums text-white">
-                      {selectedRepo.stats.totalFilesDiscovered ?? selectedRepo.stats.totalFiles}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-slate-500">Supported parsed</div>
-                    <div className="mt-0.5 text-base font-semibold tabular-nums text-emerald-300">
+                    <div className="text-slate-500">Parsed files</div>
+                    <div className="mt-0.5 text-base font-semibold tabular-nums text-[#0B1220]">
                       {selectedRepo.stats.parsedFilesCount ?? selectedRepo.stats.totalFiles}
-                      {selectedRepo.stats.supportedFilesCount !== undefined && (
-                        <span className="text-xs font-normal text-slate-500">
-                          {' '}
-                          / {selectedRepo.stats.supportedFilesCount}
-                        </span>
-                      )}
                     </div>
                   </div>
                   <div>
-                    <div className="text-slate-500">Skipped / errors</div>
-                    <div className="mt-0.5 text-base font-semibold tabular-nums text-white">
-                      {selectedRepo.stats.skippedFilesCount ?? 0}
-                      <span
-                        className={`text-xs font-normal ml-1 ${
-                          (selectedRepo.stats.failedFilesCount ?? 0) > 0 ? 'text-rose-400' : 'text-slate-500'
-                        }`}
-                      >
-                        / {selectedRepo.stats.failedFilesCount ?? 0} err
-                      </span>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-slate-500">Functions / classes</div>
-                    <div className="mt-0.5 text-base font-semibold tabular-nums text-white">
-                      {selectedRepo.stats.totalFunctions}
-                      <span className="text-xs font-normal text-slate-500"> / {selectedRepo.stats.totalClasses} cls</span>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-slate-500">Graph nodes</div>
-                    <div className="mt-0.5 text-base font-semibold tabular-nums text-white">
-                      {graphNodes.length}
+                    <div className="text-slate-500">Symbols</div>
+                    <div className="mt-0.5 text-base font-semibold tabular-nums text-[#0B1220]">
+                      {selectedRepo.stats.totalFunctions + selectedRepo.stats.totalClasses}
                     </div>
                   </div>
                   <div>
                     <div className="text-slate-500">Graph edges</div>
-                    <div className="mt-0.5 text-base font-semibold tabular-nums text-cyan-300">
+                    <div className="mt-0.5 text-base font-semibold tabular-nums text-[#0066FF]">
                       {graphEdges.length}
-                      <span className="text-xs font-normal text-slate-500">
-                        {' '}
+                      <span className="text-[11px] font-normal text-slate-500 ml-1">
                         ({callEdgeCount} call · {importEdgeCount} imp)
                       </span>
                     </div>
                   </div>
-                  <div className="col-span-2">
+                  <div>
                     <div className="text-slate-500">Languages</div>
-                    <div className="mt-1 text-[11px] font-mono text-slate-300 truncate">
+                    <div className="mt-1 text-xs text-slate-700 truncate">
                       {Object.entries(selectedRepo.languages || {})
                         .sort((a, b) => b[1] - a[1])
-                        .map(([lang, cnt]) => `${lang}: ${cnt}`)
-                        .join(' · ') || 'none'}
+                        .slice(0, 3)
+                        .map(([lang]) => lang)
+                        .join(', ') || '—'}
                     </div>
                   </div>
                 </div>
 
-                <div className="text-[11px] text-slate-500 font-mono space-y-1 pt-2 border-t border-slate-800/80">
-                  <div>
-                    branch={selectedRepo.defaultBranch} · commit={selectedRepo.lastCommitSha.slice(0, 10) || 'none'} ·
-                    status=<span className={statusColorClass(selectedRepo.indexingStatus)}>{selectedRepo.indexingStatus}</span>
-                    {selectedRepo.fetchMethod ? ` · source=${selectedRepo.fetchMethod}` : ''}
-                  </div>
-                  <div>
-                    parsers={selectedRepo.parserBackends?.length ? selectedRepo.parserBackends.join(', ') : 'legacy snapshot'}
-                  </div>
-                  {selectedRepo.vectorIndex && (
-                    <div className="text-cyan-300/90">
-                      vector_index: {selectedRepo.vectorIndex.vectorCount} vectors · {selectedRepo.vectorIndex.dimension}d ·{' '}
-                      {selectedRepo.vectorIndex.indexType} · {selectedRepo.vectorIndex.backend}
-                    </div>
-                  )}
-                  {selectedRepo.lastIncrementalSummary && (
-                    <div className="text-slate-400">
-                      last run: {selectedRepo.lastIncrementalSummary.mode} · updated={selectedRepo.lastIncrementalSummary.updatedFiles} ·
-                      unchanged={selectedRepo.lastIncrementalSummary.unchangedFiles} · removed={selectedRepo.lastIncrementalSummary.removedFiles} ·{' '}
-                      {selectedRepo.lastIncrementalSummary.durationMs}ms
-                    </div>
-                  )}
-                </div>
-
-                {/* Expandable Skipped Breakdown & Errors */}
                 {(skippedEntries.length > 0 || allErrors.length > 0) && (
                   <div className="flex flex-wrap gap-4 pt-1 text-xs">
                     {skippedEntries.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setShowSkippedDetails((v) => !v)}
-                        className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-200 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-slate-500 hover:text-[#0B1220] cursor-pointer"
                       >
                         {showSkippedDetails ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-                        Skipped file breakdown ({selectedRepo.stats.skippedFilesCount ?? 0})
+                        Skipped ({selectedRepo.stats.skippedFilesCount ?? 0})
                       </button>
                     )}
                     {allErrors.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setShowErrorDetails((v) => !v)}
-                        className="inline-flex items-center gap-1 text-rose-400 hover:text-rose-300 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-rose-600 hover:text-rose-700 cursor-pointer"
                       >
                         {showErrorDetails ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-                        Parse / fetch errors ({allErrors.length})
+                        Errors ({allErrors.length})
                       </button>
                     )}
                   </div>
                 )}
 
                 {showSkippedDetails && skippedEntries.length > 0 && (
-                  <div className="bg-[#0B101B] border border-slate-800 rounded-md p-3 space-y-2 text-[11px]">
+                  <div className="bg-[#F8FBFF] border border-[#DCE8FA] rounded-lg p-3 space-y-2 text-[11px]">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                       {skippedEntries.map(([reason, count]) => (
-                        <div key={reason} className="flex items-center justify-between gap-2 text-slate-300">
+                        <div key={reason} className="flex items-center justify-between gap-2 text-slate-700">
                           <span className="truncate">{skipReasonLabel(reason)}</span>
-                          <span className="font-mono text-slate-400 tabular-nums shrink-0">{count}</span>
+                          <span className="font-mono text-slate-500 tabular-nums shrink-0">{count}</span>
                         </div>
                       ))}
                     </div>
                     {(selectedRepo.skippedFiles?.length || 0) > 0 && (
-                      <div className="pt-2 border-t border-slate-800 max-h-36 overflow-y-auto font-mono text-slate-500 space-y-0.5">
+                      <div className="pt-2 border-t border-[#DCE8FA] max-h-36 overflow-y-auto font-mono text-slate-500 space-y-0.5">
                         {selectedRepo.skippedFiles!.slice(0, 80).map((sf, idx) => (
                           <div key={`${sf.filePath}-${idx}`} className="flex items-center justify-between gap-3">
                             <span className="truncate">{sf.filePath}</span>
-                            <span className="text-slate-600 shrink-0">{sf.reason}</span>
+                            <span className="text-slate-400 shrink-0">{sf.reason}</span>
                           </div>
                         ))}
                       </div>
@@ -885,62 +807,54 @@ def handle_invoice_paid(event: dict) -> dict:
                 )}
 
                 {showErrorDetails && allErrors.length > 0 && (
-                  <div className="bg-rose-950/20 border border-rose-900/50 rounded-md p-3 max-h-40 overflow-y-auto text-[11px] font-mono space-y-1">
+                  <div className="bg-rose-50 border border-rose-200 rounded-lg p-3 max-h-40 overflow-y-auto text-[11px] font-mono space-y-1">
                     {allErrors.map((errItem, idx) => (
-                      <div key={idx} className="text-rose-200">
-                        <span className="text-rose-400">[{errItem.kind}]</span> {errItem.filePath}: {errItem.error}
+                      <div key={idx} className="text-rose-700">
+                        <span className="font-semibold">[{errItem.kind}]</span> {errItem.filePath}: {errItem.error}
                       </div>
                     ))}
                   </div>
                 )}
               </div>
 
-              {/* Local Vector Similarity + Call-Graph Search */}
-              <div className="bg-[#0F1623] border border-slate-800 rounded-lg p-5 space-y-3">
+              {/* Semantic Vector Search */}
+              <div className="surface-card p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">Semantic Vector & Call-Graph Search</h3>
-                    <span className="text-[11px] text-slate-500">
-                      Queries persisted local vector index fused with 1-hop call-graph neighbors
-                    </span>
-                  </div>
+                  <h3 className="text-sm font-semibold text-[#0B1220]">Symbol Search</h3>
                   {selectedRepo.vectorIndex && (
-                    <span className="font-mono text-[10px] text-slate-400 tabular-nums">
-                      {selectedRepo.vectorIndex.vectorCount} indexed · {selectedRepo.vectorIndex.dimension}d
+                    <span className="text-[11px] text-slate-500 tabular-nums">
+                      {selectedRepo.vectorIndex.vectorCount} indexed
                     </span>
                   )}
                 </div>
                 <form onSubmit={handleVectorSearch} className="flex flex-col sm:flex-row gap-2">
                   <div className="relative flex-1">
-                    <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       value={vectorQuery}
                       onChange={(e) => setVectorQuery(e.target.value)}
-                      placeholder="Search symbols, behavior, or code (e.g. merge PDF pages, parse template)..."
-                      className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#090D16] border border-slate-700 rounded-md text-slate-100 placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                      placeholder="Search functions, classes, or behavior..."
+                      className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0066FF]"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={vectorSearching || !vectorQuery.trim()}
-                    className="px-3.5 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-md whitespace-nowrap cursor-pointer disabled:opacity-50"
+                    className="neon-btn px-3.5 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap cursor-pointer disabled:opacity-50"
                   >
-                    {vectorSearching ? 'Searching...' : 'Search Index'}
+                    {vectorSearching ? 'Searching...' : 'Search'}
                   </button>
                 </form>
                 {vectorError && (
-                  <div className="p-2.5 rounded bg-rose-950/30 border border-rose-900/50 text-[11px] text-rose-300">
+                  <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-700">
                     {vectorError}
                   </div>
                 )}
                 {vectorResults && (
-                  <div className="space-y-3 pt-1">
-                    <div className="text-[11px] font-mono text-slate-500">
-                      backend={vectorResults.backend} · graph={vectorResults.graph_backend} · {vectorResults.latency_ms}ms
-                    </div>
+                  <div className="space-y-2.5 pt-1">
                     {vectorResults.results.length === 0 ? (
-                      <div className="text-xs text-slate-500">No matching chunks found in the persisted vector index.</div>
+                      <div className="text-xs text-slate-500">No matching symbols found.</div>
                     ) : (
                       <div className="space-y-1.5">
                         {vectorResults.results.map((hit) => (
@@ -950,43 +864,38 @@ def handle_invoice_paid(event: dict) -> dict:
                             onClick={() =>
                               jumpToChunkRange(hit.file_path, hit.start_line, hit.end_line, hit.chunk_id)
                             }
-                            className="w-full text-left bg-[#0B101B] hover:bg-[#131C2F] border border-slate-800 rounded-md px-3 py-2 flex items-center justify-between gap-3 cursor-pointer transition-colors"
+                            className="w-full text-left bg-[#F8FBFF] hover:bg-[#EBF3FF] border border-[#DCE8FA] hover:border-[#0066FF]/40 rounded-lg px-3 py-2 flex items-center justify-between gap-3 cursor-pointer transition-colors"
                           >
                             <div className="min-w-0">
-                              <div className="font-mono text-xs text-slate-100 truncate">
+                              <div className="font-mono text-xs font-medium text-[#0B1220] truncate">
                                 {hit.function_name}{' '}
-                                <span className="text-slate-500 text-[10px]">({hit.symbol_type})</span>
+                                <span className="text-slate-500 font-normal text-[11px]">{hit.symbol_type}</span>
                               </div>
-                              <div className="font-mono text-[10px] text-slate-400 truncate">
-                                {hit.file_path}:{hit.start_line}–{hit.end_line} · id={hit.embedding_id}
+                              <div className="font-mono text-[11px] text-slate-500 truncate">
+                                {hit.file_path}:{hit.start_line}–{hit.end_line}
                               </div>
                             </div>
-                            <span className="font-mono text-[11px] text-cyan-300 tabular-nums shrink-0">
-                              {hit.score.toFixed(3)}
+                            <span className="font-mono text-[11px] font-semibold text-[#0066FF] tabular-nums shrink-0">
+                              {hit.score.toFixed(2)}
                             </span>
                           </button>
                         ))}
                       </div>
                     )}
                     {vectorResults.graph_neighbors.length > 0 && (
-                      <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
-                        <div className="text-[11px] text-slate-400">
-                          Linked call-graph neighbors ({vectorResults.graph_neighbors.length})
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {vectorResults.graph_neighbors.map((nb) => (
-                            <button
-                              key={nb.chunk_id}
-                              type="button"
-                              onClick={() =>
-                                jumpToChunkRange(nb.file_path, nb.start_line, nb.end_line, nb.chunk_id)
-                              }
-                              className="px-2 py-1 rounded bg-[#0B101B] hover:bg-[#131C2F] border border-slate-700 font-mono text-[10px] text-slate-300 cursor-pointer"
-                            >
-                              {nb.function_name} · {nb.reason}
-                            </button>
-                          ))}
-                        </div>
+                      <div className="pt-2 border-t border-[#EEF4FD] flex flex-wrap gap-1.5">
+                        {vectorResults.graph_neighbors.map((nb) => (
+                          <button
+                            key={nb.chunk_id}
+                            type="button"
+                            onClick={() =>
+                              jumpToChunkRange(nb.file_path, nb.start_line, nb.end_line, nb.chunk_id)
+                            }
+                            className="px-2.5 py-1 rounded-md bg-[#F5F9FF] hover:bg-[#EBF3FF] border border-[#DCE8FA] font-mono text-[10px] text-slate-700 hover:text-[#0055E6] cursor-pointer"
+                          >
+                            {nb.function_name}
+                          </button>
+                        ))}
                       </div>
                     )}
                   </div>
@@ -994,27 +903,26 @@ def handle_invoice_paid(event: dict) -> dict:
               </div>
 
               {/* Interactive Call & Dependency Graph */}
-              <div className="bg-[#0F1623] border border-slate-800 rounded-lg p-5 space-y-3">
+              <div className="surface-card p-5 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-semibold text-white">Extracted Call & Dependency Graph</h3>
+                    <h3 className="text-sm font-semibold text-[#0B1220]">Call Graph</h3>
                     <span className="text-[11px] text-slate-500 tabular-nums">
-                      Showing {layout.nodes.length} of {layout.totalMatching} nodes · {layout.edges.length} visible edges
-                      {selectedNodeId ? ' · click node again to clear focus' : ' · click any node for details'}
+                      {layout.nodes.length} of {layout.totalMatching} nodes · {layout.edges.length} edges
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="relative">
-                      <Search className="w-3 h-3 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Search className="w-3 h-3 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="text"
                         value={graphSearch}
                         onChange={(e) => setGraphSearch(e.target.value)}
-                        placeholder="Filter symbols/files..."
-                        className="pl-7 pr-2.5 py-1 text-[11px] bg-[#090D16] border border-slate-700 rounded-md text-slate-200 placeholder:text-slate-500 w-40"
+                        placeholder="Filter..."
+                        className="pl-7 pr-2.5 py-1 text-[11px] bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] placeholder:text-slate-400 w-36 focus:outline-none focus:bg-white focus:border-[#0066FF]"
                       />
                     </div>
-                    <div className="inline-flex rounded-md border border-slate-700 overflow-hidden text-[11px]">
+                    <div className="inline-flex rounded-lg border border-[#DCE8FA] overflow-hidden text-[11px]">
                       {(['calls', 'imports', 'all'] as const).map((mode) => (
                         <button
                           key={mode}
@@ -1025,8 +933,8 @@ def handle_invoice_paid(event: dict) -> dict:
                           }}
                           className={`px-2.5 py-1 capitalize cursor-pointer ${
                             edgeFilter === mode
-                              ? 'bg-blue-600 text-white'
-                              : 'bg-[#090D16] text-slate-400 hover:text-slate-200'
+                              ? 'bg-[#0066FF] text-white font-medium'
+                              : 'bg-white text-slate-600 hover:bg-[#F5F9FF] hover:text-[#0B1220]'
                           }`}
                         >
                           {mode}
@@ -1037,14 +945,12 @@ def handle_invoice_paid(event: dict) -> dict:
                 </div>
 
                 {layout.nodes.length === 0 ? (
-                  <div className="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-md">
-                    {graphSearch
-                      ? 'No graph nodes match your filter.'
-                      : 'No symbols extracted in this repository.'}
+                  <div className="py-8 text-center text-xs text-slate-500 border border-dashed border-[#DCE8FA] rounded-lg">
+                    {graphSearch ? 'No nodes match your filter.' : 'No symbols extracted yet.'}
                   </div>
                 ) : (
                   <>
-                    <div className="overflow-auto max-h-[420px] bg-[#0B101B] border border-slate-800 rounded-md p-2">
+                    <div className="overflow-auto max-h-[420px] bg-[#F8FBFF] border border-[#DCE8FA] rounded-lg p-2">
                       <svg
                         viewBox={`0 0 650 ${layout.height}`}
                         className="w-full min-w-[540px]"
@@ -1053,10 +959,10 @@ def handle_invoice_paid(event: dict) -> dict:
                       >
                         <defs>
                           <marker id="cg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#38BDF8" />
+                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#0080FF" />
                           </marker>
                           <marker id="cg-arrow-imp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#A78BFA" />
+                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#6366F1" />
                           </marker>
                         </defs>
                         {layout.edges.map((e, i) => {
@@ -1070,10 +976,10 @@ def handle_invoice_paid(event: dict) -> dict:
                               y1={e.from.y}
                               x2={e.to.x}
                               y2={e.to.y}
-                              stroke={isImp ? '#A78BFA' : '#38BDF8'}
+                              stroke={isImp ? '#6366F1' : '#0080FF'}
                               strokeDasharray={isImp ? '4 3' : undefined}
-                              strokeOpacity={isRelated ? 0.85 : 0.14}
-                              strokeWidth={isRelated && selectedNodeId ? 2 : 1.4}
+                              strokeOpacity={isRelated ? 0.78 : 0.14}
+                              strokeWidth={isRelated && selectedNodeId ? 2 : 1.3}
                               markerEnd={isImp ? 'url(#cg-arrow-imp)' : 'url(#cg-arrow)'}
                             />
                           );
@@ -1082,12 +988,12 @@ def handle_invoice_paid(event: dict) -> dict:
                           const isSelected = node.id === selectedNodeId;
                           const isDimmed = selectedNodeId !== null && !selectedRelations.neighborIds.has(node.id);
                           const strokeColor = isSelected
-                            ? '#22D3EE'
+                            ? '#0066FF'
                             : node.type === 'class'
-                            ? '#8B5CF6'
+                            ? '#6366F1'
                             : node.type === 'file'
-                            ? '#10B981'
-                            : '#3B82F6';
+                            ? '#059669'
+                            : '#93C5FD';
                           return (
                             <g
                               key={node.id}
@@ -1099,15 +1005,15 @@ def handle_invoice_paid(event: dict) -> dict:
                               <rect
                                 width="176"
                                 height="44"
-                                rx="6"
-                                fill={isSelected ? '#172540' : '#11192A'}
+                                rx="7"
+                                fill={isSelected ? '#EBF3FF' : '#FFFFFF'}
                                 stroke={strokeColor}
                                 strokeWidth={isSelected ? '2.2' : '1.2'}
                               />
-                              <text x="10" y="19" fill="#E2E8F0" fontSize="10.5" fontFamily="JetBrains Mono, monospace" fontWeight="600">
+                              <text x="10" y="19" fill="#0B1220" fontSize="10.5" fontFamily="JetBrains Mono, monospace" fontWeight="600">
                                 {node.label.length > 22 ? `${node.label.slice(0, 21)}…` : node.label}
                               </text>
-                              <text x="10" y="34" fill="#94A3B8" fontSize="9.5" fontFamily="DM Sans, sans-serif">
+                              <text x="10" y="34" fill="#64748B" fontSize="9.5" fontFamily="DM Sans, sans-serif">
                                 {node.type} · {node.file_path.split('/').pop()}
                                 {node.start_line ? `:${node.start_line}` : ''}
                               </text>
@@ -1122,9 +1028,9 @@ def handle_invoice_paid(event: dict) -> dict:
                         <button
                           type="button"
                           onClick={() => setShowAllNodes(true)}
-                          className="text-xs text-cyan-400 hover:text-cyan-300 cursor-pointer"
+                          className="text-xs font-medium text-[#0066FF] hover:underline cursor-pointer"
                         >
-                          Show all {layout.totalMatching} nodes ({layout.totalHidden} more)
+                          Show all {layout.totalMatching} nodes
                         </button>
                       </div>
                     )}
@@ -1133,70 +1039,64 @@ def handle_invoice_paid(event: dict) -> dict:
                         <button
                           type="button"
                           onClick={() => setShowAllNodes(false)}
-                          className="text-xs text-slate-400 hover:text-slate-200 cursor-pointer"
+                          className="text-xs text-slate-500 hover:text-[#0B1220] cursor-pointer"
                         >
-                          Collapse to top 36 nodes
+                          Show top 36
                         </button>
                       </div>
                     )}
                   </>
                 )}
 
-                {/* Selected Symbol Details Panel */}
                 {selectedNode && (
-                  <div className="bg-[#0B101B] border border-cyan-900/60 rounded-md p-4 space-y-3 text-xs">
+                  <div className="bg-[#F8FBFF] border border-[#BFD8FF] rounded-lg p-4 space-y-3 text-xs">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="font-mono text-sm font-semibold text-white break-all">{selectedNode.label}</div>
-                        <div className="text-[11px] font-mono text-slate-400 mt-0.5 break-all">
+                        <div className="font-mono text-sm font-semibold text-[#0B1220] break-all">{selectedNode.label}</div>
+                        <div className="text-[11px] font-mono text-slate-500 mt-0.5 break-all">
                           {selectedNode.file_path}
                           {selectedNode.start_line
                             ? `:${selectedNode.start_line}–${selectedNode.end_line ?? selectedNode.start_line}`
                             : ''}
                           {' · '}
                           {selectedNode.type}
-                          {selectedNode.language ? ` · ${selectedNode.language}` : ''}
-                          {selectedNode.parser_backend ? ` · ${selectedNode.parser_backend}` : ''}
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => jumpToSource(selectedNode)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-md shrink-0 cursor-pointer"
+                        className="neon-btn inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg shrink-0 cursor-pointer"
                       >
-                        Jump to source
+                        View source
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
                     {selectedNode.signature && (
-                      <div className="font-mono text-[11px] bg-[#090D16] border border-slate-800 rounded px-2.5 py-1.5 text-cyan-200 overflow-x-auto">
+                      <div className="font-mono text-[11px] bg-white border border-[#DCE8FA] rounded-md px-2.5 py-1.5 text-[#004ECC] overflow-x-auto">
                         {selectedNode.signature}
                       </div>
                     )}
                     {selectedNode.docstring && (
-                      <div className="text-[11px] text-slate-300">{selectedNode.docstring}</div>
+                      <div className="text-[11px] text-slate-600">{selectedNode.docstring}</div>
                     )}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-800/80 text-[11px]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#DCE8FA] text-[11px]">
                       <div>
-                        <div className="text-slate-500 mb-1">
-                          Incoming ({selectedRelations.incoming.length})
-                        </div>
+                        <div className="text-slate-500 mb-1">Incoming ({selectedRelations.incoming.length})</div>
                         {selectedRelations.incoming.length === 0 ? (
-                          <div className="text-slate-600">None resolved</div>
+                          <div className="text-slate-400">None</div>
                         ) : (
                           <ul className="space-y-1 max-h-28 overflow-y-auto">
                             {selectedRelations.incoming.map((e, i) => {
                               const srcNode = nodeMap.get(e.source);
                               return (
-                                <li key={i} className="font-mono text-slate-300 truncate">
+                                <li key={i} className="font-mono text-slate-700 truncate">
                                   <button
                                     type="button"
                                     onClick={() => srcNode && setSelectedNodeId(srcNode.id)}
-                                    className="hover:text-cyan-300 cursor-pointer text-left"
+                                    className="hover:text-[#0066FF] cursor-pointer text-left"
                                   >
                                     ← {srcNode?.label || e.source}
-                                  </button>{' '}
-                                  <span className="text-slate-600">({e.resolution || e.edge_type})</span>
+                                  </button>
                                 </li>
                               );
                             })}
@@ -1204,25 +1104,22 @@ def handle_invoice_paid(event: dict) -> dict:
                         )}
                       </div>
                       <div>
-                        <div className="text-slate-500 mb-1">
-                          Outgoing ({selectedRelations.outgoing.length})
-                        </div>
+                        <div className="text-slate-500 mb-1">Outgoing ({selectedRelations.outgoing.length})</div>
                         {selectedRelations.outgoing.length === 0 ? (
-                          <div className="text-slate-600">None resolved</div>
+                          <div className="text-slate-400">None</div>
                         ) : (
                           <ul className="space-y-1 max-h-28 overflow-y-auto">
                             {selectedRelations.outgoing.map((e, i) => {
                               const dstNode = nodeMap.get(e.target);
                               return (
-                                <li key={i} className="font-mono text-slate-300 truncate">
+                                <li key={i} className="font-mono text-slate-700 truncate">
                                   <button
                                     type="button"
                                     onClick={() => dstNode && setSelectedNodeId(dstNode.id)}
-                                    className="hover:text-cyan-300 cursor-pointer text-left"
+                                    className="hover:text-[#0066FF] cursor-pointer text-left"
                                   >
                                     → {dstNode?.label || e.target}
-                                  </button>{' '}
-                                  <span className="text-slate-600">({e.resolution || e.edge_type})</span>
+                                  </button>
                                 </li>
                               );
                             })}
@@ -1235,18 +1132,13 @@ def handle_invoice_paid(event: dict) -> dict:
               </div>
 
               {/* File Snapshot Viewer */}
-              <div
-                ref={sourceViewerRef}
-                className="bg-[#0F1623] border border-slate-800 rounded-lg p-5 space-y-3"
-              >
+              <div ref={sourceViewerRef} className="surface-card p-5 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-semibold text-white">Indexed Source Snapshot</h3>
+                    <h3 className="text-sm font-semibold text-[#0B1220]">Source Viewer</h3>
                     {activeFileDetail && (
-                      <div className="text-[11px] font-mono text-slate-500 mt-0.5">
-                        {activeFileDetail.language} · {activeFileDetail.lineCount} lines · {activeFileDetail.chunkCount} symbols ·{' '}
-                        {activeFileDetail.parserBackend}
-                        {highlightRange ? ` · highlighted lines ${highlightRange.start}–${highlightRange.end}` : ''}
+                      <div className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+                        {activeFileDetail.language} · {activeFileDetail.lineCount} lines · {activeFileDetail.chunkCount} symbols
                       </div>
                     )}
                   </div>
@@ -1256,7 +1148,7 @@ def handle_invoice_paid(event: dict) -> dict:
                       setActiveFilePath(e.target.value);
                       setHighlightRange(null);
                     }}
-                    className="px-3 py-1.5 text-xs font-mono bg-[#090D16] border border-slate-700 rounded-md text-slate-200 max-w-xs"
+                    className="px-3 py-1.5 text-xs font-mono bg-[#F8FBFF] border border-[#D4E3FA] rounded-lg text-[#0B1220] max-w-xs focus:outline-none focus:bg-white focus:border-[#0066FF]"
                   >
                     {repoFiles.map((fp) => {
                       const d = fileDetails.find((x) => x.filePath === fp);
@@ -1270,7 +1162,7 @@ def handle_invoice_paid(event: dict) -> dict:
                   </select>
                 </div>
                 {activeFileError && (
-                  <div className="p-2.5 rounded bg-rose-950/30 border border-rose-900/50 text-[11px] font-mono text-rose-300">
+                  <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-mono text-rose-700">
                     Parse error: {activeFileError}
                   </div>
                 )}
@@ -1284,13 +1176,13 @@ def handle_invoice_paid(event: dict) -> dict:
                     scrollKey={highlightRange?.key}
                   />
                 ) : (
-                  <div className="text-xs text-slate-500">Select a file to inspect its indexed source.</div>
+                  <div className="text-xs text-slate-500">Select a file to view source.</div>
                 )}
               </div>
             </>
           ) : (
-            <div className="bg-[#0F1623] border border-slate-800 rounded-lg p-10 text-center text-sm text-slate-400">
-              Select or index a repository to inspect its AST symbols, call graph, and files.
+            <div className="surface-card p-10 text-center text-sm text-slate-500">
+              Select or connect a repository to inspect its graph and files.
             </div>
           )}
         </section>

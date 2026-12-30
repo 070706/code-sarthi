@@ -21,18 +21,17 @@ export function ActivityLogsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#DCE8FA] pb-5">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Activity Logs</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Audit trail of authentication, repository indexing, pull request reviews, patches, dataset
-            cleaning, and configuration updates.
+          <h1 className="text-2xl font-semibold tracking-tight text-[#0B1220]">Activity</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Recent actions across repositories, reviews, patches, and settings.
           </p>
         </div>
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-3 py-2 text-xs bg-[#0F1623] border border-slate-700 rounded-md text-slate-200"
+          className="px-3 py-2 text-xs bg-white border border-[#DCE8FA] rounded-lg text-[#0B1220] focus:outline-none focus:border-[#0066FF]"
         >
           <option value="">All categories</option>
           {categories.map((cat) => (
@@ -43,41 +42,41 @@ export function ActivityLogsPage() {
         </select>
       </div>
 
-      <div className="bg-[#0F1623] border border-slate-800 rounded-lg overflow-hidden">
+      <div className="surface-card overflow-hidden">
         {visible.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-400">No activity records yet.</div>
+          <div className="p-8 text-center text-sm text-slate-500">No activity yet.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="bg-[#0B101B] border-b border-slate-800 text-left text-slate-400">
-                  <th className="px-5 py-2.5">Time</th>
-                  <th className="px-3 py-2.5">Category</th>
-                  <th className="px-3 py-2.5">Action</th>
-                  <th className="px-3 py-2.5">Status</th>
-                  <th className="px-5 py-2.5">Details</th>
+                <tr className="bg-[#F5F9FF] border-b border-[#DCE8FA] text-left text-slate-600">
+                  <th className="px-5 py-2.5 font-medium">Time</th>
+                  <th className="px-3 py-2.5 font-medium">Category</th>
+                  <th className="px-3 py-2.5 font-medium">Action</th>
+                  <th className="px-3 py-2.5 font-medium">Status</th>
+                  <th className="px-5 py-2.5 font-medium">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-[#EEF4FD]">
                 {visible.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-800/25">
-                    <td className="px-5 py-2.5 font-mono text-slate-400 whitespace-nowrap tabular-nums">
+                  <tr key={log.id} className="hover:bg-[#F8FBFF]">
+                    <td className="px-5 py-2.5 font-mono text-slate-500 whitespace-nowrap tabular-nums">
                       {new Date(log.createdAt).toLocaleString()}
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-cyan-300 whitespace-nowrap">{log.category}</td>
-                    <td className="px-3 py-2.5 text-slate-100">{log.action}</td>
+                    <td className="px-3 py-2.5 font-mono text-[#0066FF] whitespace-nowrap">{log.category}</td>
+                    <td className="px-3 py-2.5 text-[#0B1220] font-medium">{log.action}</td>
                     <td
-                      className={`px-3 py-2.5 font-mono ${
+                      className={`px-3 py-2.5 font-medium ${
                         log.status === 'ok'
-                          ? 'text-emerald-400'
+                          ? 'text-emerald-700'
                           : log.status === 'warning'
-                          ? 'text-amber-400'
-                          : 'text-rose-400'
+                          ? 'text-amber-700'
+                          : 'text-rose-600'
                       }`}
                     >
                       {log.status}
                     </td>
-                    <td className="px-5 py-2.5 text-slate-400">{log.details || '—'}</td>
+                    <td className="px-5 py-2.5 text-slate-600">{log.details || '—'}</td>
                   </tr>
                 ))}
               </tbody>

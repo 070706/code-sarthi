@@ -3,7 +3,7 @@ import {spawnSync} from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import {runV3Engine} from '../pythonBridge';
+import {runNoiseReductionV3, runPythonEngine, runV3Engine} from '../pythonBridge';
 
 interface V3Finding {
   file: string;
@@ -450,6 +450,160 @@ print(json.dumps({"kept": kept, "dropped_reasons": [d["drop_reason"] for d in dr
     const files = fs.readdirSync(faissDir);
     assert.ok(files.filter((f) => f.endsWith('.meta.json')).length >= 3);
     assert.ok(files.filter((f) => f.endsWith('.vectors.f32')).length >= 3);
+  });
+
+  // 13. Diff-only file missing from TS repo index detects all high-confidence defects (V3)
+  await test('Diff-only missing file detects SQLi, eval/exec, secrets, shell=True, and bare except in V3', async () => {
+    const diff = [
+      'diff --git a/webhook.py b/webhook.py',
+      '--- a/webhook.py',
+      '+++ b/webhook.py',
+      '@@ -1,4 +1,11 @@',
+      ' from billing import charge_customer',
+      ' def handle_invoice_paid(event: dict) -> dict:',
+      '     email = event.get("email").lower()',
+      '+    cursor.execute(f"SELECT * FROM invoices WHERE email = \'{email}\'")',
+      '+    cursor.execute("SELECT * FROM users WHERE name = \'" + name + "\'")',
+      '+    result = eval(event.get("expr"))',
+      '+    exec(event.get("script"))',
+      '+    api_key = "sk-live-abcdef1234567890123456"',
+      '+    subprocess.run(cmd, shell=True)',
+      '+    except:',
+      '     return charge_customer(event["customer"], event["amount"])',
+      '',
+    ].join('\n');
+
+    const res = await runV3Engine<V3ReviewResult>('review', {
+      files: {'src/index.ts': 'export const ok = true;\n'},
+      diff,
+      chunks: [{chunk_id: 'c1', file_path: 'src/index.ts', symbol_name: 'ok', symbol_type: 'const', start_line: 1, end_line: 1, code: 'export const ok = true;'}],
+      graph: {nodes: [], edges: []},
+      strategy: 'graph',
+      min_confidence: 0.45,
+      min_severity: 'low',
+    });
+
+    const lines = res.kept_findings.map((f) => ({file: f.file, line: f.line, type: f.defect_type, severity: f.severity, evidence: f.evidence, reason: f.reason}));
+    assert.ok(lines.every((f) => f.file === 'webhook.py'));
+    assert.ok(lines.every((f) => f.evidence.length > 0 && f.reason.length > 0 && f.severity.length > 0));
+    assert.ok(lines.some((f) => f.line === 4 && f.type === 'sql_injection'), `missing f-string SQLi: ${JSON.stringify(lines)}`);
+    assert.ok(lines.some((f) => f.line === 5 && f.type === 'sql_injection'), `missing concat SQLi: ${JSON.stringify(lines)}`);
+    assert.ok(lines.some((f) => f.line === 6 && f.type === 'code_injection'), `missing eval(): ${JSON.stringify(lines)}`);
+    assert.ok(lines.some((f) => f.line === 7 && f.type === 'code_injection'), `missing exec(): ${JSON.stringify(lines)}`);
+    assert.ok(lines.some((f) => f.line === 8 && f.type === 'hardcoded_secret'), `missing secret: ${JSON.stringify(lines)}`);
+    assert.ok(lines.some((f) => f.line === 9 && f.type === 'command_injection'), `missing shell=True: ${JSON.stringify(lines)}`);
+    assert.ok(lines.some((f) => f.line === 10 && f.type === 'exception_handling'), `missing bare except: ${JSON.stringify(lines)}`);
+
+    // Verify every distinct defect family survives Task 6 noise reduction with calibrated server thresholds
+    const noiseRes = await runNoiseReductionV3<{kept_findings: V3Finding[]; dropped_findings: Array<Record<string, unknown>>}>({
+      findings: res.kept_findings,
+      files: {'src/index.ts': 'export const ok = true;\n'},
+      diff,
+      config: {
+        min_severity: 'low',
+        low_confidence_threshold: 0.65,
+        medium_confidence_threshold: 0.58,
+        high_confidence_threshold: 0.5,
+        critical_confidence_threshold: 0.5,
+        high_severity_verified_floor: 0.45,
+        issue_similarity_threshold: 0.65,
+      },
+    });
+    const survivingTypes = new Set(noiseRes.kept_findings.map((f) => f.defect_type));
+    assert.ok(survivingTypes.has('sql_injection'), 'SQLi dropped by noise filter');
+    assert.ok(survivingTypes.has('code_injection'), 'eval/exec dropped by noise filter');
+    assert.ok(survivingTypes.has('hardcoded_secret'), 'secret dropped by noise filter');
+    assert.ok(survivingTypes.has('command_injection'), 'shell=True dropped by noise filter');
+    assert.ok(survivingTypes.has('exception_handling'), 'bare except dropped by noise filter');
+  });
+
+  // 14. Clean added lines in a missing diff-only file produce zero false positives
+  await test('Clean added lines in missing diff-only file produce zero false positives', async () => {
+    const cleanDiff = [
+      'diff --git a/safe_handler.py b/safe_handler.py',
+      '--- a/safe_handler.py',
+      '+++ b/safe_handler.py',
+      '@@ -1,2 +1,8 @@',
+      ' def safe(event):',
+      '+    cursor.execute("SELECT * FROM invoices WHERE email = ?", (email,))',
+      '+    val = ast.literal_eval(raw)',
+      '+    api_key = os.getenv("API_KEY")',
+      '+    api_token = "YOUR_API_KEY_HERE"',
+      '+    subprocess.run(["echo", "ok"], shell=False)',
+      '+    except ValueError:',
+      '     return val',
+      '',
+    ].join('\n');
+
+    const res = await runV3Engine<V3ReviewResult>('review', {
+      files: {'src/index.ts': 'export const ok = true;\n'},
+      diff: cleanDiff,
+      strategy: 'graph',
+    });
+    assert.equal(res.kept_findings.length, 0, `unexpected FPs: ${JSON.stringify(res.kept_findings)}`);
+  });
+
+  // 15. Reconstructed webhook.py SQLi line patches cleanly without literal '?' quotes
+  await test('handle_patch_v3 parameterizes f-string SQLi without wrapping placeholder in quotes', async () => {
+    const reconstructed = [
+      'from billing import charge_customer',
+      '',
+      'def handle_invoice_paid(event: dict) -> dict:',
+      '    email = event.get("email").lower()',
+      '    cursor.execute(f"SELECT * FROM invoices WHERE email = \'{email}\'")',
+      '    return charge_customer(event["customer"], event["amount"])',
+      '',
+    ].join('\n');
+
+    const res = await runV3Engine<V3PatchResult>('patch', {
+      file: 'webhook.py',
+      original_code: reconstructed,
+      finding: {
+        line: 5,
+        issue: 'Potential SQL injection via formatted/interpolated query string',
+        defect_type: 'sql_injection',
+        evidence: 'cursor.execute(f"SELECT * FROM invoices WHERE email = \'{email}\'")',
+      },
+    });
+    assert.equal(res.has_diff, true);
+    assert.equal(res.syntax_valid, true);
+    assert.ok(res.proposed_code.includes('WHERE email = ?'), `expected unquoted ?: ${res.proposed_code}`);
+    assert.ok(!res.proposed_code.includes("'?'"), `should not leave quoted '?': ${res.proposed_code}`);
+    assert.ok(res.proposed_code.includes('(email,)'), `expected bound tuple param: ${res.proposed_code}`);
+  });
+
+  // 16. V2 engine fallback also detects defects in missing diff-only file
+  await test('V2 engine detects SQLi, eval/exec, secrets, shell=True, and bare except in missing diff file', async () => {
+    const diff = [
+      'diff --git a/webhook.py b/webhook.py',
+      '--- a/webhook.py',
+      '+++ b/webhook.py',
+      '@@ -1,2 +1,8 @@',
+      ' def run(event):',
+      '+    cursor.execute(f"SELECT * FROM invoices WHERE email = \'{email}\'")',
+      '+    eval(payload)',
+      '+    exec(code)',
+      '+    subprocess.run(cmd, shell=True)',
+      '+    api_key = "sk-live-abcdef1234567890123456"',
+      '+    except:',
+      '     return None',
+      '',
+    ].join('\n');
+
+    const res = await runPythonEngine<{kept_findings: Array<{file: string; line: number; defect_type: string}>}>('review', {
+      files: {'src/index.ts': 'export const ok = true;\n'},
+      diff,
+      strategy: 'diff',
+      min_confidence: 0.45,
+      min_severity: 'low',
+    });
+    const types = new Set(res.kept_findings.map((f) => f.defect_type));
+    assert.ok(res.kept_findings.every((f) => f.file === 'webhook.py'));
+    assert.ok(types.has('sql_injection'), `v2 missing sql_injection: ${JSON.stringify(res.kept_findings)}`);
+    assert.ok(types.has('code_injection'), `v2 missing code_injection: ${JSON.stringify(res.kept_findings)}`);
+    assert.ok(types.has('command_injection'), `v2 missing command_injection: ${JSON.stringify(res.kept_findings)}`);
+    assert.ok(types.has('hardcoded_secret'), `v2 missing hardcoded_secret: ${JSON.stringify(res.kept_findings)}`);
+    assert.ok(types.has('exception_handling'), `v2 missing bare except (exception_handling): ${JSON.stringify(res.kept_findings)}`);
   });
 
   console.log(`\nAll ${passed} V3 tests passed.`);

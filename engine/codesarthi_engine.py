@@ -1686,7 +1686,52 @@ def analyze_code_defects(
     # 1. Inspect changed lines in diff + full AST of modified files
     for fp in target_files:
         content = files.get(fp, "")
-        if not fp.endswith(".py") or not content.strip():
+        if not content.strip():
+            # Fallback: scan added (+) lines directly from the unified diff for unindexed/missing files
+            cur_file: str | None = None
+            cur_ln = 0
+            for raw in diff_text.splitlines():
+                gm = re.match(r"^diff --git a/.+ b/(.+)$", raw)
+                if gm:
+                    cand = gm.group(1).strip()
+                    cur_file = None if cand == "/dev/null" else cand
+                    continue
+                pm = re.match(r"^\+\+\+\s+(?:b/)?(.+)$", raw)
+                if pm:
+                    cand = pm.group(1).strip()
+                    cur_file = None if cand == "/dev/null" else cand
+                    continue
+                hm = DIFF_HUNK_RE.match(raw)
+                if hm:
+                    cur_ln = int(hm.group(1))
+                    continue
+                if cur_file != fp:
+                    continue
+                if raw.startswith("+") and not raw.startswith("+++"):
+                    added_line = raw[1:].strip()
+                    if added_line and not added_line.startswith(("#", "//", "/*", "*")):
+                        if re.search(r"\b(?:execute|executemany|query)\s*\(", added_line, re.IGNORECASE) and (
+                            re.search(r'\b[fF]("""|\'\'\'|"|\')(?:(?!\1).)*(?:SELECT|INSERT|UPDATE|DELETE)(?:(?!\1).)*\{', added_line, re.IGNORECASE)
+                            or re.search(r"`[^`]*(?:SELECT|INSERT|UPDATE|DELETE)[^`]*\$\{", added_line, re.IGNORECASE)
+                            or (re.search(r"\b(?:SELECT|INSERT|UPDATE|DELETE)\b", added_line, re.IGNORECASE) and re.search(r"['\"]\s*\+\s*[A-Za-z_]|[A-Za-z0-9_\)\]]\s*\+\s*['\"]", added_line))
+                        ):
+                            add_finding(fp, cur_ln, "SQL injection via unparameterized query construction", "Added diff line builds SQL dynamically inside an execute/query sink.", "Dynamic SQL construction lets untrusted input modify query syntax.", "critical", 0.95, added_line, "sql_injection", "Use parameterized placeholders (`?` or `%s`) and pass values separately.", "dev_ast_engine_diff")
+                        if re.search(r"(?<![.\w])(?:eval|exec)\s*\(", added_line) and "ast.literal_eval" not in added_line:
+                            add_finding(fp, cur_ln, "Unsafe eval()/exec() executes arbitrary code", "Added diff line calls eval() or exec() dynamically.", "Dynamic code execution enables arbitrary code injection.", "critical", 0.95, added_line, "code_injection", "Use ast.literal_eval() / JSON.parse() or an allowlist dispatch map.", "dev_ast_engine_diff")
+                        if re.search(r"\bshell\s*=\s*True\b", added_line) and re.search(r"\b(?:subprocess|Popen|run|call|check_output|check_call)\b", added_line):
+                            add_finding(fp, cur_ln, "subprocess invoked with shell=True", "Added diff line runs subprocess with shell=True.", "Shell execution exposes the process to command injection.", "high", 0.92, added_line, "command_injection", "Pass an argument list and set shell=False.", "dev_ast_engine_diff")
+                        if re.match(r"^except\s*:\s*(?:#.*)?$", added_line):
+                            add_finding(fp, cur_ln, "Bare except clause suppresses system exits", "Added diff line uses an untyped bare except: clause.", "Catches SystemExit and KeyboardInterrupt along with unexpected bugs.", "medium", 0.88, added_line, "exception_handling", "Catch a specific exception class and log or re-raise unexpected errors.", "dev_ast_engine_diff")
+                        if re.search(r"\b(?:sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{20,})\b", added_line) or (
+                            re.search(r"""\b(?:password|passwd|api_?key|secret_?key|access_?token|private_?key)\s*[:=]\s*['"](?!changeme|example|placeholder|dummy|test|your[_-]|xxx|<)[^'"]{8,}['"]""", added_line, re.IGNORECASE)
+                            and not re.search(r"\b(?:os\.getenv|os\.environ|process\.env)\b", added_line)
+                        ):
+                            add_finding(fp, cur_ln, "Hardcoded credential literal in source code", "Added diff line assigns a literal secret or API key value.", "Committed secrets risk disclosure via git history.", "critical", 0.93, added_line, "hardcoded_secret", "Load credentials from environment variables or a secret manager.", "dev_ast_engine_diff")
+                    cur_ln += 1
+                elif raw.startswith(" ") or raw == "":
+                    cur_ln += 1
+            continue
+        if not fp.endswith(".py"):
             continue
         lines = content.splitlines()
         changed_lines = set(changed_map.get(fp, []))

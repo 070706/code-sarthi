@@ -65,11 +65,18 @@ import {
   nowIso,
   type PatchRecord,
   type PullRequestRecord,
+  registerStorePersistenceHook,
+  replaceStoreCache,
   type RepositoryRecord,
   type ReviewSessionRecord,
   saveStore,
   type Severity,
 } from './server/store.ts';
+import {
+  getSupabaseStatus,
+  hydrateStoreFromSupabase,
+  scheduleSupabaseSync,
+} from './server/supabase.ts';
 
 const PORT = Number(process.env.PORT || 3000);
 const REPO_ROOT = path.resolve(process.cwd(), 'codesarthi');
@@ -133,16 +140,116 @@ function resolveSafeRepoFile(rawPath: unknown): string | null {
   if (normalized.startsWith('..') || normalized.includes('../')) return null;
   const resolved = path.resolve(REPO_ROOT, normalized);
   if (!resolved.startsWith(REPO_ROOT + path.sep)) return null;
-  if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) return null;
-  return resolved;
+  if (!fs.existsSync(resolved)) return null;
+  const realRoot = fs.realpathSync(REPO_ROOT);
+  const realTarget = fs.realpathSync(resolved);
+  if (!realTarget.startsWith(realRoot + path.sep)) return null;
+  if (!fs.statSync(realTarget).isFile()) return null;
+  return realTarget;
+}
+
+function parseCorsAllowlist(): Set<string> {
+  const raw = (process.env.CORS_ALLOWED_ORIGINS || '').trim();
+  if (!raw) return new Set();
+  return new Set(
+    raw
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => s && s !== '*')
+  );
+}
+
+function logEvent(level: 'info' | 'warn' | 'error', event: string, meta: Record<string, unknown> = {}): void {
+  const line = JSON.stringify({
+    ts: new Date().toISOString(),
+    level,
+    service: 'codesarthi',
+    event,
+    ...meta,
+  });
+  if (level === 'error') {
+    console.error(line);
+  } else if (level === 'warn') {
+    console.warn(line);
+  } else {
+    console.log(line);
+  }
 }
 
 const VALID_FINDING_STATUSES = new Set<FindingStatus>(['new', 'confirmed', 'rejected', 'fixed', 'verified']);
 const VALID_SEVERITIES = new Set<Severity>(['critical', 'high', 'medium', 'low']);
 
 async function startServer() {
+  registerStorePersistenceHook(scheduleSupabaseSync);
+  if (getSupabaseStatus().readyForServerSync) {
+    try {
+      const remoteStore = await hydrateStoreFromSupabase();
+      if (remoteStore) {
+        replaceStoreCache(remoteStore);
+        logEvent('info', 'supabase_hydrated', {
+          users: remoteStore.users.length,
+          repositories: remoteStore.repositories.length,
+        });
+      }
+    } catch (err) {
+      logEvent('warn', 'supabase_hydration_failed', {
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
   const app = express();
   app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+
+  const corsAllowlist = parseCorsAllowlist();
+
+  // Baseline security headers (omitting X-Frame-Options to remain iframe-compatible)
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
+
+  // Explicit CORS allowlist only (never emits wildcard * on authenticated routes)
+  app.use((req, res, next) => {
+    const origin = typeof req.headers.origin === 'string' ? req.headers.origin.trim() : '';
+    if (origin && corsAllowlist.has(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+      if (req.method === 'OPTIONS') {
+        res.status(204).end();
+        return;
+      }
+    }
+    next();
+  });
+
+  // Structured API request logging (excludes auth headers, cookies, tokens, and bodies)
+  app.use((req: Request & {requestId?: string}, res: Response, next) => {
+    if (!req.path.startsWith('/api/')) {
+      next();
+      return;
+    }
+    const requestId = crypto.randomBytes(6).toString('hex');
+    req.requestId = requestId;
+    res.setHeader('X-Request-Id', requestId);
+    const startedAt = Date.now();
+    res.on('finish', () => {
+      if (req.path === '/api/health' && res.statusCode < 400) return;
+      logEvent(res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info', 'http_request', {
+        requestId,
+        method: req.method,
+        path: req.path,
+        status: res.statusCode,
+        durationMs: Date.now() - startedAt,
+      });
+    });
+    next();
+  });
 
   // Capture rawBody specifically for HMAC GitHub webhook verification
   app.use(
@@ -179,7 +286,16 @@ async function startServer() {
     console.warn(`[CodeSarthi config] ${warn}`);
   }
 
-  // ---------------- Public Status ----------------
+  // ---------------- Public Health & Status ----------------
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({
+      status: 'ok',
+      service: 'codesarthi',
+      uptimeSeconds: Math.floor(process.uptime()),
+      timestamp: nowIso(),
+    });
+  });
+
   app.get('/api/status', (_req: Request, res: Response) => {
     const cfg = getEnvConfig();
     res.json({
@@ -205,6 +321,7 @@ async function startServer() {
       treeSitterLanguages: isTreeSitterAvailable() ? getLoadedTreeSitterLanguages() : [],
       postgresConfigured: cfg.databaseConfigured,
       databaseIsSupabase: cfg.databaseIsSupabase,
+      supabase: getSupabaseStatus(),
       redisConfigured: cfg.redisConfigured,
       redisIsUpstash: cfg.redisIsUpstash,
     });
@@ -1472,6 +1589,80 @@ async function startServer() {
     res.json({finding});
   });
 
+  const normalizeDiffPath = (p: string): string =>
+    p.trim().replace(/\\/g, '/').replace(/^b\//, '').replace(/^\.\//, '').replace(/^\/+/, '');
+
+  const reconstructFileFromDiff = (diffText: string, filePath: string): string => {
+    const target = normalizeDiffPath(filePath);
+    if (!diffText || !target) return '';
+
+    const lines = diffText.split(/\r?\n/);
+    let currentFile = '';
+    let inTarget = false;
+    let inHunk = false;
+    let newLineNo = 0;
+    const outLines: string[] = [];
+
+    for (const line of lines) {
+      const gitMatch = /^diff --git a\/.+ b\/(.+)$/.exec(line);
+      if (gitMatch) {
+        currentFile = normalizeDiffPath(gitMatch[1]);
+        inTarget = currentFile === target;
+        inHunk = false;
+        continue;
+      }
+      if (line.startsWith('+++ ')) {
+        const raw = line.slice(4).trim();
+        if (raw === '/dev/null') {
+          inTarget = false;
+        } else {
+          currentFile = normalizeDiffPath(raw);
+          inTarget = currentFile === target;
+        }
+        inHunk = false;
+        continue;
+      }
+      if (line.startsWith('--- ')) {
+        inHunk = false;
+        continue;
+      }
+      const hunkMatch = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
+      if (hunkMatch) {
+        inHunk = inTarget;
+        if (inHunk) {
+          newLineNo = Number(hunkMatch[1]);
+          while (outLines.length < newLineNo - 1) {
+            outLines.push('');
+          }
+        }
+        continue;
+      }
+      if (!inTarget || !inHunk) continue;
+      if (line.startsWith('\\ No newline')) continue;
+      if (line.startsWith('+')) {
+        if (newLineNo > 0) {
+          outLines[newLineNo - 1] = line.slice(1);
+          newLineNo += 1;
+        }
+      } else if (line.startsWith(' ')) {
+        if (newLineNo > 0) {
+          outLines[newLineNo - 1] = line.slice(1);
+          newLineNo += 1;
+        }
+      } else if (line.startsWith('-')) {
+        // Deleted line does not appear in post-change file
+        continue;
+      } else if (line === '') {
+        if (newLineNo > 0) {
+          outLines[newLineNo - 1] = '';
+          newLineNo += 1;
+        }
+      }
+    }
+
+    return outLines.length > 0 ? outLines.join('\n') : '';
+  };
+
   // ---------------- Patches & Sandbox Validation ----------------
   app.post('/api/findings/:id/patch', requireAuth, async (req: AuthedRequest, res: Response) => {
     const store = loadStore();
@@ -1480,12 +1671,16 @@ async function startServer() {
       res.status(404).json({error: 'Finding not found.'});
       return;
     }
-    const repo = store.repositories.find((r) => r.id === finding.repositoryId);
+    const repo = store.repositories.find(
+      (r) => r.id === finding.repositoryId && r.ownerId === req.user!.id
+    );
     const pr = finding.pullRequestId
-      ? store.pullRequests.find((p) => p.id === finding.pullRequestId)
+      ? store.pullRequests.find((p) => p.id === finding.pullRequestId && p.ownerId === req.user!.id)
       : undefined;
-    const originalCode =
+    const storedCode =
       pr?.updatedFilesContent[finding.filePath] ?? repo?.filesContent[finding.filePath] ?? '';
+    const originalCode =
+      storedCode || (pr?.diffText ? reconstructFileFromDiff(pr.diffText, finding.filePath) : '');
 
     if (!originalCode) {
       res.status(400).json({error: `Original source for ${finding.filePath} is not stored in this repository snapshot.`});
@@ -2081,6 +2276,33 @@ async function startServer() {
     res.sendFile(filePath);
   });
 
+  // Return structured JSON 404 for unknown API endpoints instead of SPA HTML fallback
+  app.use('/api', (req: Request, res: Response) => {
+    res.status(404).json({error: `API route not found: ${req.method} ${req.originalUrl}`});
+  });
+
+  // Global Express error handler (prevents raw HTML/stack trace leaks on malformed JSON or runtime faults)
+  app.use((err: Error & {status?: number; type?: string}, req: Request & {requestId?: string}, res: Response, _next: express.NextFunction) => {
+    const isSyntaxError = err.type === 'entity.parse.failed' || (err instanceof SyntaxError && err.status === 400);
+    const statusCode = isSyntaxError ? 400 : err.status && err.status >= 400 && err.status < 600 ? err.status : 500;
+    logEvent(statusCode >= 500 ? 'error' : 'warn', 'unhandled_route_error', {
+      requestId: req.requestId || null,
+      method: req.method,
+      path: req.path,
+      status: statusCode,
+      error: isSyntaxError ? 'Invalid JSON request body' : err.message,
+    });
+    if (res.headersSent) return;
+    res.status(statusCode).json({
+      error: isSyntaxError
+        ? 'Malformed JSON request body.'
+        : statusCode >= 500
+        ? 'Internal server error.'
+        : err.message,
+      requestId: req.requestId || null,
+    });
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: {middlewareMode: true},
@@ -2094,12 +2316,40 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`CodeSarthi platform running on http://localhost:${PORT}`);
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    logEvent('info', 'server_started', {
+      port: PORT,
+      host: '0.0.0.0',
+      nodeEnv: process.env.NODE_ENV || 'development',
+      modelProvider: envCfg.modelProvider,
+      dockerAvailable: infraCapabilities.docker,
+      githubTokenConfigured: envCfg.githubTokenConfigured,
+      githubWebhookSecretConfigured: envCfg.githubWebhookSecretConfigured,
+      supabaseMode: getSupabaseStatus().mode,
+    });
   });
+
+  const shutdown = (signal: string) => {
+    logEvent('info', 'server_shutting_down', {signal});
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 5000).unref();
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
+process.on('unhandledRejection', (reason) => {
+  logEvent('error', 'unhandled_rejection', {
+    error: reason instanceof Error ? reason.message : String(reason),
+  });
+});
+
+process.on('uncaughtException', (err) => {
+  logEvent('error', 'uncaught_exception', {error: err.message});
+  process.exit(1);
+});
+
 startServer().catch((err) => {
-  console.error('Server boot failed:', err);
+  logEvent('error', 'server_boot_failed', {error: err instanceof Error ? err.message : String(err)});
   process.exit(1);
 });

@@ -647,6 +647,21 @@ function emptyStore(): DataStore {
 }
 
 let cache: DataStore | null = null;
+let persistenceHook: ((store: DataStore) => void) | null = null;
+
+export function registerStorePersistenceHook(hook: ((store: DataStore) => void) | null): void {
+  persistenceHook = hook;
+}
+
+export function replaceStoreCache(next: DataStore): void {
+  cache = next;
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, {recursive: true});
+  }
+  const tmpPath = `${STORE_PATH}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(next, null, 2), 'utf-8');
+  fs.renameSync(tmpPath, STORE_PATH);
+}
 
 export function loadStore(): DataStore {
   if (cache) return cache;
@@ -682,6 +697,7 @@ export function saveStore(store: DataStore): void {
   fs.writeFileSync(tmpPath, JSON.stringify(store, null, 2), 'utf-8');
   fs.renameSync(tmpPath, STORE_PATH);
   cache = store;
+  persistenceHook?.(store);
 }
 
 export function logActivity(

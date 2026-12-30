@@ -28,7 +28,7 @@ function highlightPythonLine(line: string, keyPrefix: number): ReactNode[] {
   const nodes: ReactNode[] = [];
   const trimmedStart = line.search(/\S/);
   if (trimmedStart >= 0 && line[trimmedStart] === '#') {
-    return [<span key={`${keyPrefix}-c`} className="text-slate-500 italic">{line}</span>];
+    return [<span key={`${keyPrefix}-c`} className="text-slate-400 italic">{line}</span>];
   }
   const pattern =
     /(""".*?"""|'''.*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#.*$|@[A-Za-z_][A-Za-z0-9_.]*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
@@ -41,15 +41,15 @@ function highlightPythonLine(line: string, keyPrefix: number): ReactNode[] {
     if (match.index > lastIndex) nodes.push(line.slice(lastIndex, match.index));
     const token = match[0];
     if (token.startsWith('#')) {
-      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-slate-500 italic">{token}</span>);
+      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-slate-400 italic">{token}</span>);
     } else if (token.startsWith('"') || token.startsWith("'")) {
-      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-emerald-300">{token}</span>);
+      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-emerald-700">{token}</span>);
     } else if (token.startsWith('@')) {
-      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-cyan-300">{token}</span>);
+      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-[#0066FF]">{token}</span>);
     } else if (/^\d/.test(token)) {
-      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-amber-300">{token}</span>);
+      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-amber-700">{token}</span>);
     } else if (PY_KEYWORDS.has(token)) {
-      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-violet-300 font-medium">{token}</span>);
+      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-[#004ECC] font-semibold">{token}</span>);
     } else {
       nodes.push(token);
     }
@@ -64,7 +64,7 @@ function highlightJsLine(line: string, keyPrefix: number): ReactNode[] {
   const nodes: ReactNode[] = [];
   const trimmedStart = line.search(/\S/);
   if (trimmedStart >= 0 && line.slice(trimmedStart, trimmedStart + 2) === '//') {
-    return [<span key={`${keyPrefix}-c`} className="text-slate-500 italic">{line}</span>];
+    return [<span key={`${keyPrefix}-c`} className="text-slate-400 italic">{line}</span>];
   }
   const pattern =
     /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\/\/.*$|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][A-Za-z0-9_$]*\b)/g;
@@ -77,13 +77,13 @@ function highlightJsLine(line: string, keyPrefix: number): ReactNode[] {
     if (match.index > lastIndex) nodes.push(line.slice(lastIndex, match.index));
     const token = match[0];
     if (token.startsWith('//')) {
-      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-slate-500 italic">{token}</span>);
+      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-slate-400 italic">{token}</span>);
     } else if (token.startsWith('"') || token.startsWith("'") || token.startsWith('`')) {
-      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-emerald-300">{token}</span>);
+      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-emerald-700">{token}</span>);
     } else if (/^\d/.test(token)) {
-      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-amber-300">{token}</span>);
+      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-amber-700">{token}</span>);
     } else if (JS_KEYWORDS.has(token)) {
-      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-violet-300 font-medium">{token}</span>);
+      nodes.push(<span key={`${keyPrefix}-t-${tokenIdx}`} className="text-[#004ECC] font-semibold">{token}</span>);
     } else {
       nodes.push(token);
     }
@@ -96,13 +96,13 @@ function highlightJsLine(line: string, keyPrefix: number): ReactNode[] {
 
 function highlightDiffLine(line: string, keyPrefix: number): ReactNode {
   if (line.startsWith('+') && !line.startsWith('+++')) {
-    return <span key={keyPrefix} className="block bg-emerald-950/60 text-emerald-300 -mx-4 px-4">{line}</span>;
+    return <span key={keyPrefix} className="block bg-emerald-50 text-emerald-800 -mx-4 px-4">{line}</span>;
   }
   if (line.startsWith('-') && !line.startsWith('---')) {
-    return <span key={keyPrefix} className="block bg-rose-950/60 text-rose-300 -mx-4 px-4">{line}</span>;
+    return <span key={keyPrefix} className="block bg-rose-50 text-rose-800 -mx-4 px-4">{line}</span>;
   }
   if (line.startsWith('@@') || line.startsWith('diff ') || line.startsWith('---') || line.startsWith('+++')) {
-    return <span key={keyPrefix} className="block text-cyan-300 font-medium">{line}</span>;
+    return <span key={keyPrefix} className="block text-[#0055E6] font-semibold">{line}</span>;
   }
   return <span key={keyPrefix}>{line}</span>;
 }
@@ -134,7 +134,7 @@ export function CodeViewer({
   return (
     <div
       ref={containerRef}
-      className={`overflow-auto rounded-lg border border-slate-800 bg-[#0B101B] text-slate-200 text-[12.5px] leading-6 font-mono ${maxHeightClass}`}
+      className={`overflow-auto rounded-lg border border-[#DCE8FA] bg-[#F8FBFF] text-[#0F172A] text-[12.5px] leading-6 font-mono ${maxHeightClass}`}
     >
       <table className="w-full border-collapse">
         <tbody>
@@ -157,11 +157,11 @@ export function CodeViewer({
                 ref={isRangeStart ? targetRowRef : undefined}
                 className={
                   isHighlighted
-                    ? 'bg-blue-950/60 border-l-2 border-l-cyan-400'
-                    : 'hover:bg-slate-800/30'
+                    ? 'bg-[#E1EEFF] shadow-[inset_2px_0_0_#0066FF]'
+                    : 'hover:bg-[#EFF5FF]'
                 }
               >
-                <td className="select-none w-12 pr-3 pl-2.5 text-right align-top text-slate-500 tabular-nums border-r border-slate-800/80">
+                <td className="select-none w-12 pr-3 pl-2.5 text-right align-top text-slate-400 tabular-nums border-r border-[#E6EFFC]">
                   {lineNum}
                 </td>
                 <td className="px-4 whitespace-pre align-top">{rendered || ' '}</td>
