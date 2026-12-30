@@ -1,6 +1,6 @@
 import {useEffect, useState, type FormEvent} from 'react';
 import {Download} from 'lucide-react';
-import {apiFetch} from '../../lib/api';
+import {apiFetch, apiUrl} from '../../lib/api';
 import type {AuthUser, InfraStatus, RetrievalStrategy, Severity, UserSettings} from '../../types';
 
 interface SettingsPageProps {
@@ -10,7 +10,7 @@ interface SettingsPageProps {
 }
 
 type StatusWithSupabase = InfraStatus & {
-  supabase?: {configured?: boolean; mode?: string};
+  supabase?: {readyForServerSync?: boolean; mode?: string};
 };
 
 export function SettingsPage({user, status, onUserUpdated}: SettingsPageProps) {
@@ -89,11 +89,13 @@ export function SettingsPage({user, status, onUserUpdated}: SettingsPageProps) {
         },
         {
           label: 'Supabase Storage',
-          ok: Boolean(supa?.configured || status.databaseIsSupabase),
-          text: supa?.configured
+          ok: Boolean(supa?.readyForServerSync || status.databaseIsSupabase),
+          text: supa?.readyForServerSync
             ? 'Connected'
+            : supa?.mode === 'publishable_only'
+            ? 'Publishable key only'
             : supa?.mode === 'not_configured'
-            ? 'Not configured'
+            ? 'Local JSON'
             : status.databaseIsSupabase
             ? 'Connected'
             : 'Local JSON',
@@ -121,7 +123,7 @@ export function SettingsPage({user, status, onUserUpdated}: SettingsPageProps) {
           </p>
         </div>
         <a
-          href="/api/repo/download"
+          href={apiUrl('/api/repo/download')}
           className="neon-btn inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg whitespace-nowrap shrink-0"
         >
           <Download className="w-3.5 h-3.5" />
